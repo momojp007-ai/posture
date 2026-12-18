@@ -101,7 +101,7 @@ label.set{display:grid;gap:4px;margin:10px 0;font-size:14px}
 .score{font-size:64px;font-weight:700;line-height:1}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .m{border:1px solid var(--line);border-radius:12px;padding:10px}
-.m b{font-size:22px;display:block}
+.m b{font-size:22px;display:block}.m .ref b{font-size:inherit;display:inline}.ref{margin-top:6px;font-size:13px;padding:6px 8px;border-radius:8px;background:light-dark(#e6f4ee,#14302a)}
 #cmp{width:100%;max-width:360px;aspect-ratio:1;display:block;margin:0 auto;border-radius:12px;background:light-dark(#eef3f0,#111a17)}
 .legend{display:flex;gap:14px;justify-content:center;font-size:13px;flex-wrap:wrap}
 .legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:4px;vertical-align:middle}
@@ -377,7 +377,7 @@ function captureFrame(a, ok, now) {
     pts: ['ear', 'sh', 'hip', 'nose'].reduce((o, k) => (o[k] = { x: median(good.map(g => g[k].x * g.f)), y: median(good.map(g => g[k].y)) }, o), {}),
     headLen: median(good.map(g => g.headLen)),
     raw: ['ear', 'sh', 'hip'].reduce((o, k) => (o[k] = { x: median(good.map(g => g[k].nx)), y: median(good.map(g => g[k].ny)) }, o), {}),
-    thumb: sess.thumb || null, t: Date.now(),
+    thumb: sess.thumb || null, t: Date.now(), roll: gravSeen && grav ? Math.abs(rp(grav).roll) : null,
   };
   finishCapture(m);
 }
@@ -411,9 +411,9 @@ function finishCapture(m) {
 
 // ---------- 점수: 처음 자연 자세 = 0, 바른 자세 = 100 ----------
 const METRICS = [
-  { k: 'neck', name: '목 각도', unit: '°', minDiff: 3, desc: '어깨→귀 선이 수평과 이루는 각. 클수록 머리가 어깨 위에 있어요' },
-  { k: 'trunk', name: '어깨 말림 각', unit: '°', minDiff: 3, desc: '골반→어깨 선이 앞으로 기운 각. 작을수록 어깨가 펴져 있어요' },
-  { k: 'headFwd', name: '머리 전방 거리', unit: '', minDiff: 0.15, desc: '귀가 어깨보다 앞선 정도 (머리 크기 단위)' },
+  { k: 'neck', name: '목 각도', unit: '°', minDiff: 3, desc: '어깨→귀 선이 수평과 이루는 각. 클수록 머리가 어깨 위에 있어요', ref: 90, refText: '귀가 어깨 바로 위' },
+  { k: 'trunk', name: '어깨 말림 각', unit: '°', minDiff: 3, desc: '골반→어깨 선이 앞으로 기운 각. 작을수록 어깨가 펴져 있어요', ref: 0, refText: '어깨가 골반 바로 위' },
+  { k: 'headFwd', name: '머리 전방 거리', unit: '', minDiff: 0.15, desc: '귀가 어깨보다 앞선 정도 (머리 크기 단위)', ref: 0, refText: '귀와 어깨가 수직선 위' },
 ];
 function scoreOf(L, m) {
   const parts = [];
@@ -485,9 +485,14 @@ function showResult(L, m, sc) {
   const rows = METRICS.map(M => {
     const p = sc?.parts.find(x => x.k === M.k);
     return `<div class="m"><span class="sub">${M.name}</span><b>${m ? fmtV(M, m[M.k]) : fmtV(M, L.ideal[M.k])}</b>
-      <span class="sub">자연 ${fmtV(M, L.natural[M.k])} → 바른 ${fmtV(M, L.ideal[M.k])}${p ? ` · 도달 ${Math.round(p.p * 100)}%` : ''}</span><div class="sub" style="font-size:13px;margin-top:4px">${M.desc}</div></div>`;
+      <span class="sub">자연 ${fmtV(M, L.natural[M.k])} → 바른 ${fmtV(M, L.ideal[M.k])}${p ? ` · 도달 ${Math.round(p.p * 100)}%` : ''}</span><div class="ref">건강 기준 <b>${fmtV(M, M.ref)}</b> (${M.refText})${(m || L.ideal)[M.k] != null ? ` · 지금 ${fmtV(M, Math.abs((m || L.ideal)[M.k] - M.ref))} 차이` : ''}</div><div class="sub" style="font-size:13px;margin-top:4px">${M.desc}</div></div>`;
   }).join('');
-  $('resMetrics').innerHTML = `<h3>세부 지표</h3><div class="mgrid">${rows}</div>${m ? `<p class="sub">측정 흔들림: 목 각도 ±${m.neckSpread.toFixed(1)}° (연속 촬영 프레임 간 편차)</p>` : ''}`;
+  const rec = m || L.ideal, tilted = rec.roll != null && rec.roll > 3;
+  $('resMetrics').innerHTML = `<h3>세부 지표</h3><div class="mgrid">${rows}</div>${m ? `<p class="sub">측정 흔들림: 목 각도 ±${m.neckSpread.toFixed(1)}° (연속 촬영 프레임 간 편차)</p>` : ''}
+    ${tilted ? `<p style="color:var(--warn)">폰이 옆으로 ${rec.roll.toFixed(1)}° 기울어진 채 찍혀서 건강 기준과의 비교는 그만큼 부정확해요. 내 기준 대비 점수는 영향이 없어요.</p>` : ''}
+    <details><summary>건강 기준은 어디서 왔나요?</summary>
+    <p class="sub">기준값은 옆에서 본 이상적인 정렬, 즉 귓불·어깨(견봉)·골반(대전자)이 한 수직선 위에 오는 자세에서 나왔어요. 이 수직선 정렬은 임상 자세 평가에서 쓰는 표준이지만, 실제로 이 자세를 그대로 유지하는 사람은 거의 없어서 도달 목표라기보다 방향을 알려주는 기준으로 보세요.</p>
+    <p class="sub">병원에서 거북목을 판정할 때는 귀와 목 뒤 뼈(제7경추)를 잇는 두개척추각(CVA)을 써요. 흔히 50° 이상을 정상으로, 그보다 작으면 거북목으로 봐요. 이 앱은 카메라로 목뼈를 찾을 수 없어서 어깨점을 대신 쓰기 때문에, 목 각도가 CVA보다 크게 나와요. 그래서 이 앱의 목 각도를 50°와 직접 비교하면 안 돼요.</p></details>`;
   drawCompare(L, m);
   $('btnRetry').onclick = () => startSession(L, m ? 'check' : 'ideal');
   $('btnRetry').textContent = m ? '다시 측정' : '바른 자세 다시 찍기';
