@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자세 체크</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f5,#0f1513);--card:light-dark(#ffffff,#18211e);--ink:light-dark(#14201b,#e8f0ec);--sub:light-dark(#5b6a63,#9aaba3);--line:light-dark(#dce5e0,#2a3631);--acc:#1f9d6b;--warn:#e0782f;--bad:#d64545}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.2;margin:0 0 .4em}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=text]{font-size:16px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sub{color:var(--sub);font-size:14px}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- 홈 -->
+<section id="home" class="wrap">
+<style>
+.hero{display:flex;gap:16px;align-items:center;margin-bottom:8px}
+.hero svg{flex:none}
+.loc h3{font-size:20px}
+.bars{display:grid;gap:4px;margin-top:10px}
+.bar span.sub{white-space:nowrap}.bar{display:grid;grid-template-columns:auto minmax(0,1fr) 36px;gap:8px;align-items:center;font-size:13px}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--acc)}
+.track{background:var(--line);border-radius:5px}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+label.set{display:grid;gap:4px;margin:10px 0;font-size:14px}
+</style>
+<div class="hero">
+<svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="36" fill="#1f9d6b"/><line x1="40" y1="12" x2="40" y2="62" stroke="#fff" stroke-dasharray="3 4" stroke-width="2"/><circle cx="40" cy="22" r="7" fill="#fff"/><path d="M40 30 L40 50" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
+<div><h1 style="font-size:32px">자세 체크</h1><div class="sub">옆모습 사진으로 거북목·라운드 숄더를 측정해요</div></div>
+</div>
+
+<div id="locList"></div>
+
+<div class="card" id="addBox">
+<h3>장소 추가</h3>
+<p class="sub" style="margin:0 0 10px">책상마다 따로 등록하세요. 기준 사진은 그 장소에서만 비교해요.</p>
+<form id="addForm" class="row"><input type="text" id="locName" placeholder="예: 집 책상" maxlength="20" style="flex:1 1 180px"><button class="pri" type="submit">추가하고 기준 촬영</button></form>
+</div>
+
+<div class="card">
+<h3>정확하게 찍는 법</h3>
+<ul style="margin:0;padding-left:20px">
+<li>폰은 매번 같은 자리, 같은 물건에 기대 세우세요. 테이프로 자리를 표시해두면 좋아요.</li>
+<li>의자를 돌려 <b>항상 같은 쪽 옆모습</b>이 카메라를 향하게 하세요.</li>
+<li>촬영 중에는 화면을 보지 말고 정면의 한 지점을 보세요. 음성으로 안내해요.</li>
+<li>손은 무릎 위에. 귀와 어깨가 머리카락이나 후드에 가리지 않게 해주세요.</li>
+</ul>
+</div>
+
+<details class="card">
+<summary>설정</summary>
+<label class="set">음성 안내 <span class="row"><input type="checkbox" id="setVoice" style="width:22px;height:22px"> 켜기</span></label>
+<label class="set">측면 판정 기준 (작을수록 엄격): <b id="vSep"></b><input type="range" id="setSep" min="0.4" max="1.6" step="0.1"></label>
+<label class="set">폰 기울기 허용 오차: <b id="vTilt"></b><input type="range" id="setTilt" min="1" max="8" step="0.5"></label>
+<label class="set">거리 허용 오차: <b id="vDist"></b><input type="range" id="setDist" min="0.05" max="0.3" step="0.01"></label>
+<p class="sub">3시간 알림은 웹에서는 안정적으로 보낼 수 없어서, 지금은 폰의 반복 알람으로 대신해주세요.</p>
+</details>
+</section>
+
+<!-- 카메라 -->
+<section id="cam" class="hidden">
+<style>
+#cam{position:fixed;inset:0;background:#000;color:#fff;display:flex;flex-direction:column}
+.stage{position:relative;flex:1;overflow:hidden}
+.stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.top{padding:12px 16px;background:rgba(0,0,0,.6)}
+.top h2{font-size:20px}
+.msg{position:absolute;left:0;right:0;bottom:0;padding:16px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:22px;font-weight:700;text-align:center}
+.checks{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;background:#111}
+.checks span{font-size:13px;padding:4px 10px;border-radius:99px;background:#333}
+.checks span.ok{background:#1f9d6b}
+.checks span.no{background:#8a3a1c}
+.camfoot{display:flex;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#111}
+.camfoot button{background:#222;color:#fff;border-color:#444}
+.prog{position:absolute;top:0;left:0;height:6px;background:var(--acc);width:0}
+</style>
+<div class="top"><h2 id="camTitle"></h2><div id="camHint" style="font-size:14px;opacity:.85"></div></div>
+<div class="stage"><video id="video" playsinline muted></video><canvas id="overlay"></canvas><div class="prog" id="prog"></div><div class="msg" id="msg">준비 중…</div></div>
+<div class="checks" id="checks"></div>
+<div class="camfoot"><button id="btnCancel">취소</button><span class="sub" id="camInfo" style="color:#aaa;align-self:center"></span></div>
+</section>
+
+<!-- 결과 -->
+<section id="result" class="wrap hidden">
+<style>
+.score{font-size:64px;font-weight:700;line-height:1}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.m{border:1px solid var(--line);border-radius:12px;padding:10px}
+.m b{font-size:22px;display:block}
+#cmp{width:100%;max-width:360px;aspect-ratio:1;display:block;margin:0 auto;border-radius:12px;background:light-dark(#eef3f0,#111a17)}
+.legend{display:flex;gap:14px;justify-content:center;font-size:13px;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:4px;vertical-align:middle}
+</style>
+<div class="card" id="resTop"></div>
+<div class="card"><h3>옆모습 비교</h3><canvas id="cmp" width="720" height="720"></canvas>
+<div class="legend"><span><i style="background:#1f9d6b"></i>바른 자세 기준</span><span><i style="background:#8a948f"></i>처음 자연 자세</span><span id="lgCur"><i style="background:#e0782f"></i>이번 측정</span></div>
+<p class="sub" style="text-align:center">어깨 위치를 맞추고 머리 크기로 크기를 맞춰 겹쳤어요. 점선은 어깨를 지나는 수직선이에요.</p></div>
+<div class="card" id="resMetrics"></div>
+<div class="row"><button class="pri" id="btnHome">처음으로</button><button id="btnRetry">다시 측정</button></div>
+</section>
+
+<script type="module">
+{
+const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
+const MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task';
+const KEY = 'posture-check-v1';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const deg = r => r * 180 / Math.PI;
+const median = a => { const s = [...a].sort((x, y) => x - y); const n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : NaN; };
+const std = a => { const m = a.reduce((x, y) => x + y, 0) / a.length; return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / a.length); };
+
+// ---------- 저장 ----------
+let store = { locations: [], settings: { voice: true, sepMax: 0.9, tiltTol: 3, distTol: 0.15 } };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.locations) store = { ...store, ...s, settings: { ...store.settings, ...s.settings } }; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { console.warn('저장 실패', e); } };
+const S = store.settings;
+
+// ---------- 음성 ----------
+let lastSaid = '', lastSaidAt = 0;
+function say(text, force) {
+  if (!S.voice || !('speechSynthesis' in window)) return;
+  const now = performance.now();
+  if (!force && (text === lastSaid ? now - lastSaidAt < 5000 : now - lastSaidAt < 1800)) return;
+  lastSaid = text; lastSaidAt = now;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; u.rate = 1.05;
+  speechSynthesis.speak(u);
+}
+let actx;
+function beep(freq = 880, ms = 120) {
+  try { actx = actx || new AudioContext(); const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = freq; g.gain.value = 0.15; o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + ms / 1000); } catch (e) {}
+}
+
+// ---------- 기울기 센서 ----------
+let grav = null, gravSeen = false;
+function onMotion(e) {
+  const a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
+  const v = [a.x, a.y, a.z];
+  grav = grav ? grav.map((g, i) => g * 0.85 + v[i] * 0.15) : v; gravSeen = true;
+}
+function tiltDiff(a, b) {
+  const n = v => Math.hypot(...v), d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  return deg(Math.acos(Math.max(-1, Math.min(1, d / (n(a) * n(b))))));
+}
+
+// ---------- 포즈 모델 ----------
+let landmarker = null;
+async function loadModel() {
+  if (landmarker) return landmarker;
+  const { FilesetResolver, PoseLandmarker } = await import(MP + '/vision_bundle.mjs');
+  const fs = await FilesetResolver.forVisionTasks(MP + '/wasm');
+  const opts = d => ({ baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: 'VIDEO', numPoses: 1, minPoseDetectionConfidence: 0.6, minTrackingConfidence: 0.6 });
+  try { landmarker = await PoseLandmarker.createFromOptions(fs, opts('GPU')); }
+  catch (e) { landmarker = await PoseLandmarker.createFromOptions(fs, opts('CPU')); }
+  return landmarker;
+}
+
+// ---------- 측정 계산 (픽셀 좌표, y는 아래로) ----------
+const IDX = { L: { ear: 7, sh: 11, hip: 23, eye: 2 }, R: { ear: 8, sh: 12, hip: 24, eye: 5 } };
+function analyze(lm, W, H) {
+  const P = i => ({ x: lm[i].x * W, y: lm[i].y * H, v: lm[i].visibility ?? 1, nx: lm[i].x, ny: lm[i].y });
+  const visSum = s => lm[IDX[s].ear].visibility + lm[IDX[s].sh].visibility;
+  const side = visSum('L') >= visSum('R') ? 'L' : 'R';
+  const I = IDX[side];
+  const ear = P(I.ear), sh = P(I.sh), hip = P(I.hip), nose = P(0);
+  const shL = P(11), shR = P(12);
+  const headLen = Math.hypot(ear.x - nose.x, ear.y - nose.y);
+  const f = Math.sign(nose.x - ear.x) || 1;          // 얼굴이 향한 방향 (+1: 화면 오른쪽)
+  const out = { side, f, ear, sh, hip, nose, headLen, headN: headLen / H };
+  out.visOk = ear.v > 0.6 && sh.v > 0.6 && nose.v > 0.5;
+  out.hipOk = hip.v > 0.5 && hip.ny < 0.98;
+  out.sep = Math.abs(shL.x - shR.x) / Math.max(headLen, 1);      // 0에 가까울수록 정확한 측면
+  out.inFrame = [ear, sh, nose].every(p => p.nx > 0.03 && p.nx < 0.97 && p.ny > 0.03 && p.ny < 0.97);
+  // 목 각도: 어깨→귀 선과 수평선 사이 각. 90°=귀가 어깨 바로 위, 작을수록 거북목
+  out.neck = deg(Math.atan2(sh.y - ear.y, (ear.x - sh.x) * f));
+  // 머리 전방 거리: 귀가 어깨보다 앞에 있는 정도 (머리 크기 단위)
+  out.headFwd = (ear.x - sh.x) * f / Math.max(headLen, 1);
+  // 어깨 말림 각: 골반→어깨 선이 수직에서 앞으로 기운 각. 클수록 어깨·상체가 앞으로 말림
+  out.trunk = out.hipOk ? deg(Math.atan2((sh.x - hip.x) * f, hip.y - sh.y)) : null;
+  return out;
+}
+
+// ---------- 화면 전환 ----------
+function show(id) { for (const s of ['home', 'cam', 'result']) $(s).classList.toggle('hidden', s !== id); window.scrollTo(0, 0); }
+
+// ---------- 홈 ----------
+function fmtDate(t) { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
+function renderHome() {
+  $('locList').innerHTML = store.locations.map(L => {
+    const ready = L.natural && L.ideal;
+    const hist = (L.history || []).slice(-10);
+    const bars = hist.map(h => `<div class="bar"><span class="sub">${fmtDate(h.t)}</span><span class="track"><i style="width:${Math.max(2, Math.min(100, h.score))}%;background:${h.score >= 70 ? 'var(--acc)' : h.score >= 40 ? 'var(--warn)' : 'var(--bad)'}"></i></span><b>${Math.round(h.score)}</b></div>`).join('');
+    return `<div class="card loc"><h3>${esc(L.name)}</h3>
+      <div class="sub">${ready ? `기준 완료 · ${L.side === 'L' ? '왼쪽' : '오른쪽'} 옆모습 · 측정 ${(L.history || []).length}회` : '기준 촬영이 아직 끝나지 않았어요'}</div>
+      ${bars ? `<div class="bars">${bars}</div>` : ''}
+      <div class="row" style="margin-top:12px">
+        ${ready ? `<button class="pri" data-act="check" data-id="${L.id}">지금 자세 확인</button>` : ''}
+        <button data-act="rebase" data-id="${L.id}">${ready ? '기준 다시 찍기' : '기준 촬영 시작'}</button>
+        ${ready ? `<button data-act="ideal" data-id="${L.id}">바른 자세만 다시</button>` : ''}
+        <button data-act="del" data-id="${L.id}" aria-label="장소 삭제">삭제</button>
+      </div></div>`;
+  }).join('') || '<p class="sub">아직 등록된 장소가 없어요. 아래에서 첫 장소를 추가하세요.</p>';
+  $('setVoice').checked = S.voice; $('setSep').value = S.sepMax; $('setTilt').value = S.tiltTol; $('setDist').value = S.distTol;
+  $('vSep').textContent = S.sepMax; $('vTilt').textContent = S.tiltTol + '°'; $('vDist').textContent = '±' + Math.round(S.distTol * 100) + '%';
+}
+let pendingDel = null;
+$('locList').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const L = store.locations.find(x => x.id === b.dataset.id); if (!L) return;
+  const act = b.dataset.act;
+  if (act === 'del') {
+    if (pendingDel !== L.id) { pendingDel = L.id; b.textContent = '한 번 더 누르면 삭제'; return; }
+    store.locations = store.locations.filter(x => x !== L); save(); renderHome(); return;
+  }
+  if (act === 'check') startSession(L, 'check');
+  if (act === 'rebase') { L.natural = L.ideal = null; L.grav = null; L.headN = null; L.side = null; save(); startSession(L, 'natural'); }
+  if (act === 'ideal') startSession(L, 'ideal');
+});
+$('addForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('locName').value.trim() || `장소 ${store.locations.length + 1}`;
+  const L = { id: 'L' + Date.now(), name, history: [] };
+  store.locations.push(L); save(); $('locName').value = '';
+  startSession(L, 'natural');
+});
+for (const [id, k, conv] of [['setSep', 'sepMax', Number], ['setTilt', 'tiltTol', Number], ['setDist', 'distTol', Number]])
+  $(id).addEventListener('input', e => { S[k] = conv(e.target.value); save(); renderHome(); });
+$('setVoice').addEventListener('change', e => { S.voice = e.target.checked; save(); });
+
+// ---------- 촬영 세션 ----------
+const MODES = {
+  natural: { title: '1/2 · 평소 자연스러운 자세', hint: '의자를 돌려 옆모습이 카메라를 향하게 앉고, 평소처럼 편하게 계세요. 정면의 한 지점을 보세요.', hold: 600, voiceStart: '의자를 돌려 옆으로 앉아주세요. 평소처럼 편하게 계시면 됩니다.' },
+  ideal: { title: '2/2 · 내가 할 수 있는 가장 바른 자세', hint: '같은 자리에서 턱을 당기고 어깨를 펴서 가장 바른 자세를 만드세요. 준비되면 그대로 멈추세요.', hold: 1200, voiceStart: '이제 가장 바른 자세를 만들어 주세요. 준비되면 그대로 멈춰 계세요.' },
+  check: { title: '지금 자세 확인', hint: '의자를 돌려 옆으로 앉으세요. 자세를 고치지 말고 그대로 계세요.', hold: 400, voiceStart: '의자를 돌려 옆으로 앉아주세요. 자세는 고치지 말고 그대로 계세요.' },
+};
+let sess = null, stream = null, raf = 0, wake = null;
+const video = $('video'), ov = $('overlay'), octx = ov.getContext('2d');
+
+async function startSession(L, mode) {
+  // 사용자 클릭 안에서 권한 요청 (iOS)
+  try { if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) DeviceMotionEvent.requestPermission().then(r => { if (r === 'granted') addEventListener('devicemotion', onMotion); }).catch(() => {}); else addEventListener('devicemotion', onMotion); } catch (e) {}
+  if (S.voice && 'speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); speechSynthesis.speak(u); }
+  beep(1, 1);
+  show('cam');
+  sess = { L, mode, okSince: 0, samples: [], capturing: false, cap: [], t0: 0, done: false };
+  setModeText();
+  $('msg').textContent = '카메라와 모델을 준비하고 있어요…';
+  try {
+    if (!stream) stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    video.srcObject = stream; await video.play();
+  } catch (e) { $('msg').textContent = '카메라를 열 수 없어요. https 주소에서 열었는지, 카메라 권한을 허용했는지 확인해주세요.'; return; }
+  try { await loadModel(); } catch (e) { $('msg').textContent = '자세 인식 모델을 불러오지 못했어요. 인터넷 연결을 확인해주세요.'; console.error(e); return; }
+  try { wake = await navigator.wakeLock?.request('screen'); } catch (e) {}
+  say(MODES[mode].voiceStart, true);
+  setTimeout(() => { if (sess && !gravSeen) $('camInfo').textContent = '기울기 센서 없음: 기울기 확인을 건너뛰어요'; }, 1500);
+  cancelAnimationFrame(raf); loop();
+}
+function setModeText() { const M = MODES[sess.mode]; $('camTitle').textContent = `${sess.L.name} · ${M.title}`; $('camHint').textContent = M.hint; }
+
+function stopCam() {
+  cancelAnimationFrame(raf); sess = null;
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  try { wake?.release(); } catch (e) {} wake = null;
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+}
+$('btnCancel').addEventListener('click', () => { stopCam(); renderHome(); show('home'); });
+
+function evaluate(a) {
+  const L = sess.L, checks = [];
+  const add = (key, label, ok, fix) => checks.push({ key, label, ok, fix });
+  add('vis', '귀·어깨 보임', a.visOk, '귀와 어깨가 잘 보이게 해주세요. 머리카락이나 옷이 가리지 않게요.');
+  add('frame', '화면 안', a.inFrame, '머리와 어깨가 화면 안에 들어오게 위치를 맞춰주세요.');
+  const sideMatch = !L.side || L.side === a.side;
+  add('side', '정확한 측면', a.sep < S.sepMax && sideMatch,
+    !sideMatch ? `반대쪽으로 앉으셨어요. ${L.side === 'L' ? '왼쪽' : '오른쪽'} 어깨가 카메라를 향하게 돌아앉아 주세요.` : '의자를 조금 더 돌려서 정확히 옆모습이 보이게 해주세요.');
+  if (L.headN) {
+    const r = a.headN / L.headN;
+    add('dist', '거리', Math.abs(r - 1) < S.distTol, r > 1 ? '카메라에서 조금 멀어져 주세요.' : '카메라에 조금 가까이 와주세요.');
+  } else {
+    add('dist', '거리', a.headN > 0.035 && a.headN < 0.2, a.headN >= 0.2 ? '카메라에서 조금 멀어져 주세요.' : '카메라에 조금 가까이 와주세요.');
+  }
+  if (gravSeen && L.grav) {
+    const d = tiltDiff(grav, L.grav);
+    add('tilt', `폰 기울기 ${d.toFixed(1)}°`, d < S.tiltTol, '폰이 기준 촬영 때와 다르게 기울어져 있어요. 폰 각도를 기준 때처럼 맞춰주세요.');
+  }
+  return checks;
+}
+
+function loop() {
+  raf = requestAnimationFrame(loop);
+  if (!sess || sess.done || video.readyState < 2) return;
+  const W = video.videoWidth, H = video.videoHeight;
+  if (ov.width !== W) { ov.width = W; ov.height = H; }
+  const now = performance.now();
+  let res; try { res = landmarker.detectForVideo(video, now); } catch (e) { return; }
+  octx.clearRect(0, 0, W, H);
+  drawGhost(W, H);
+  const lm = res.landmarks && res.landmarks[0];
+  if (!lm) { renderChecks([]); $('msg').textContent = '사람이 보이지 않아요'; say('카메라에 상체가 보이게 앉아주세요.'); sess.okSince = 0; return; }
+  const a = analyze(lm, W, H);
+  drawLive(a);
+  const checks = evaluate(a);
+  renderChecks(checks);
+  const bad = checks.find(c => !c.ok);
+
+  if (sess.capturing) { captureFrame(a, !bad, now); return; }
+
+  if (bad) { sess.okSince = 0; sess.samples = []; $('msg').textContent = bad.fix; say(bad.fix); return; }
+  // 정지 확인
+  sess.samples.push({ t: now, neck: a.neck, x: a.ear.nx, y: a.ear.ny });
+  sess.samples = sess.samples.filter(s => now - s.t < 600);
+  const still = sess.samples.length > 5 && std(sess.samples.map(s => s.neck)) < 1.5 && std(sess.samples.map(s => s.x)) < 0.008 && std(sess.samples.map(s => s.y)) < 0.008;
+  if (!still) { sess.okSince = 0; $('msg').textContent = '좋아요. 그대로 멈춰 계세요'; say('좋아요. 그대로 멈춰 계세요.'); return; }
+  if (!sess.okSince) sess.okSince = now;
+  if (now - sess.okSince >= MODES[sess.mode].hold) {
+    sess.capturing = true; sess.cap = []; sess.t0 = now; beep(880); say('촬영합니다. 움직이지 마세요.', true);
+  }
+}
+
+const CAP_MS = 1600;
+function captureFrame(a, ok, now) {
+  const p = Math.min(1, (now - sess.t0) / CAP_MS);
+  $('prog').style.width = (p * 100) + '%';
+  $('msg').textContent = '촬영 중… 움직이지 마세요';
+  sess.cap.push(ok ? a : null);
+  if (ok && sess.cap.filter(Boolean).length === 8) sess.thumb = snapshot();
+  if (p < 1) return;
+  $('prog').style.width = '0';
+  const good = sess.cap.filter(Boolean);
+  sess.capturing = false;
+  if (good.length < 8 || good.length / sess.cap.length < 0.6) {
+    sess.okSince = 0; say('움직임이 있어서 다시 찍을게요.', true); $('msg').textContent = '다시 촬영할게요'; return;
+  }
+  beep(1320, 160);
+  const neckArr = good.map(g => g.neck), shArr = good.filter(g => g.trunk != null).map(g => g.trunk);
+  const m = {
+    neck: median(neckArr), neckSpread: std(neckArr),
+    headFwd: median(good.map(g => g.headFwd)),
+    trunk: shArr.length >= good.length * 0.6 ? median(shArr) : null,
+    side: good[0].side, headN: median(good.map(g => g.headN)),
+    pts: ['ear', 'sh', 'hip', 'nose'].reduce((o, k) => (o[k] = { x: median(good.map(g => g[k].x * g.f)), y: median(good.map(g => g[k].y)) }, o), {}),
+    headLen: median(good.map(g => g.headLen)),
+    raw: ['ear', 'sh', 'hip'].reduce((o, k) => (o[k] = { x: median(good.map(g => g[k].nx)), y: median(good.map(g => g[k].ny)) }, o), {}),
+    thumb: sess.thumb || null, t: Date.now(),
+  };
+  finishCapture(m);
+}
+function snapshot() {
+  try { const c = document.createElement('canvas'); const s = 240 / video.videoHeight; c.width = Math.round(video.videoWidth * s); c.height = 240; c.getContext('2d').drawImage(video, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.7); } catch (e) { return null; }
+}
+
+function finishCapture(m) {
+  const L = sess.L, mode = sess.mode;
+  if (mode === 'natural') {
+    L.natural = m; L.side = m.side; L.headN = m.headN; L.grav = gravSeen && grav ? [...grav] : null; save();
+    say('자연 자세를 저장했어요.', true);
+    sess.mode = 'ideal'; sess.okSince = 0; sess.samples = []; setModeText();
+    $('msg').textContent = '저장 완료! 이제 바른 자세를 만들어 주세요';
+    sess.done = true;
+    setTimeout(() => { if (!sess) return; sess.done = false; say(MODES.ideal.voiceStart, true); }, 2200);
+    return;
+  }
+  if (mode === 'ideal') {
+    L.ideal = m; save(); say('바른 자세 기준을 저장했어요.', true);
+    stopCam(); showResult(L, null); return;
+  }
+  const sc = scoreOf(L, m);
+  L.history = L.history || [];
+  L.history.push({ t: m.t, score: sc.score, neck: m.neck, trunk: m.trunk, headFwd: m.headFwd, pts: m.pts, headLen: m.headLen });
+  if (L.history.length > 300) L.history = L.history.slice(-300);
+  save();
+  say(`${Math.round(sc.score)}점입니다. ${sc.score >= 80 ? '바른 자세를 잘 유지하고 있어요.' : sc.score >= 50 ? '조금만 더 신경 써 볼까요.' : '자연 자세 쪽에 가까워요. 턱을 당기고 어깨를 펴 보세요.'}`, true);
+  stopCam(); showResult(L, m, sc);
+}
+
+// ---------- 점수: 처음 자연 자세 = 0, 바른 자세 = 100 ----------
+const METRICS = [
+  { k: 'neck', name: '목 각도', unit: '°', minDiff: 3, desc: '어깨→귀 선이 수평과 이루는 각. 클수록 머리가 어깨 위에 있어요' },
+  { k: 'trunk', name: '어깨 말림 각', unit: '°', minDiff: 3, desc: '골반→어깨 선이 앞으로 기운 각. 작을수록 어깨가 펴져 있어요' },
+  { k: 'headFwd', name: '머리 전방 거리', unit: '', minDiff: 0.15, desc: '귀가 어깨보다 앞선 정도 (머리 크기 단위)' },
+];
+function scoreOf(L, m) {
+  const parts = [];
+  for (const M of METRICS) {
+    const n = L.natural?.[M.k], i = L.ideal?.[M.k], c = m[M.k];
+    if (n == null || i == null || c == null) continue;
+    if (Math.abs(i - n) < M.minDiff) continue;
+    parts.push({ ...M, p: (c - n) / (i - n) });
+  }
+  // 목 각도와 머리 전방 거리는 같은 현상이라 하나로 묶어 평균
+  const head = parts.filter(p => p.k !== 'trunk'), sh = parts.find(p => p.k === 'trunk');
+  const groups = [];
+  if (head.length) groups.push(head.reduce((x, p) => x + p.p, 0) / head.length);
+  if (sh) groups.push(sh.p);
+  const score = groups.length ? Math.max(-50, Math.min(150, groups.reduce((x, y) => x + y, 0) / groups.length * 100)) : NaN;
+  return { score, parts };
+}
+
+// ---------- 그리기 ----------
+function drawStick(ctx, pts, color, W, H, dash, lw) {
+  ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw; ctx.setLineDash(dash || []); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(pts.ear.x, pts.ear.y); ctx.lineTo(pts.sh.x, pts.sh.y); if (pts.hip) ctx.lineTo(pts.hip.x, pts.hip.y); ctx.stroke();
+  for (const p of [pts.ear, pts.sh, pts.hip]) if (p) { ctx.beginPath(); ctx.arc(p.x, p.y, lw * 1.6, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+function drawGhost(W, H) {
+  const L = sess.L, ref = L.ideal || L.natural; if (!ref?.raw) return;
+  const P = k => ({ x: ref.raw[k].x * W, y: ref.raw[k].y * H });
+  drawStick(octx, { ear: P('ear'), sh: P('sh'), hip: ref.trunk != null ? P('hip') : null }, 'rgba(255,255,255,.45)', W, H, [10, 10], Math.max(3, W / 300));
+}
+function drawLive(a) {
+  const W = ov.width, lw = Math.max(3, W / 250);
+  octx.save(); octx.strokeStyle = 'rgba(31,157,107,.8)'; octx.setLineDash([6, 8]); octx.lineWidth = 2;
+  octx.beginPath(); octx.moveTo(a.sh.x, 0); octx.lineTo(a.sh.x, ov.height); octx.stroke(); octx.restore();
+  drawStick(octx, { ear: a.ear, sh: a.sh, hip: a.hipOk ? a.hip : null }, a.visOk ? '#2fd08f' : '#e0782f', W, ov.height, null, lw);
+}
+function renderChecks(cs) {
+  $('checks').innerHTML = cs.map(c => `<span class="${c.ok ? 'ok' : 'no'}">${c.ok ? '✓' : '✕'} ${esc(c.label)}</span>`).join('');
+}
+function drawCompare(L, m) {
+  const c = $('cmp'), ctx = c.getContext('2d'), S0 = c.width;
+  ctx.clearRect(0, 0, S0, S0);
+  const scale = S0 * 0.08, cx = S0 * 0.45, cy = S0 * 0.32;
+  const norm = (rec) => { const sh = rec.pts.sh, k = scale / rec.headLen; const t = p => p && ({ x: cx + (p.x - sh.x) * k, y: cy + (p.y - sh.y) * k }); return { ear: t(rec.pts.ear), sh: t(sh), hip: rec.trunk != null ? t(rec.pts.hip) : null }; };
+  ctx.save(); ctx.strokeStyle = '#8a948f'; ctx.setLineDash([8, 10]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, 20); ctx.lineTo(cx, S0 - 20); ctx.stroke(); ctx.restore();
+  if (L.natural) drawStick(ctx, norm(L.natural), '#8a948f', S0, S0, [14, 10], 7);
+  if (L.ideal) drawStick(ctx, norm(L.ideal), '#1f9d6b', S0, S0, null, 9);
+  if (m) drawStick(ctx, norm(m), '#e0782f', S0, S0, null, 7);
+  ctx.fillStyle = '#8a948f'; ctx.font = '26px "IBM Plex Sans KR", sans-serif'; ctx.fillText('얼굴 방향 →', S0 - 190, S0 - 24);
+}
+
+function fmtV(M, v) { return v == null ? '측정 안 됨' : M.unit === '°' ? v.toFixed(1) + '°' : v.toFixed(2); }
+function showResult(L, m, sc) {
+  show('result');
+  $('lgCur').classList.toggle('hidden', !m);
+  if (!m) {
+    const warn = METRICS.filter(M => L.natural[M.k] != null && L.ideal[M.k] != null && Math.abs(L.ideal[M.k] - L.natural[M.k]) < M.minDiff);
+    const noHip = L.ideal.trunk == null || L.natural.trunk == null;
+    $('resTop').innerHTML = `<h2>기준 촬영 완료</h2><p>${esc(L.name)}의 자연 자세와 바른 자세를 저장했어요. 이제 알림이 올 때마다 <b>지금 자세 확인</b>을 눌러 측정하세요. 자연 자세가 0점, 바른 자세가 100점이에요.</p>
+      ${warn.length ? `<p style="color:var(--warn)">${warn.map(w => w.name).join(', ')}은(는) 두 자세의 차이가 너무 작아서 점수 계산에서 빠져요. 바른 자세를 조금 더 확실하게 만들어 다시 찍으면 좋아요.</p>` : ''}
+      ${noHip ? `<p class="sub">골반이 화면에 잘 안 보여서 어깨 말림 각은 측정하지 않아요. 폰을 조금 더 멀리 두면 함께 측정할 수 있어요.</p>` : ''}`;
+  } else {
+    const s = sc.score, col = s >= 80 ? 'var(--acc)' : s >= 50 ? 'var(--warn)' : 'var(--bad)';
+    const prev = (L.history || []).slice(-2, -1)[0];
+    $('resTop').innerHTML = `<div class="sub">${esc(L.name)} · ${fmtDate(m.t)}</div>
+      <div class="row" style="align-items:flex-end;gap:14px"><div class="score" style="color:${col}">${isNaN(s) ? '–' : Math.round(s)}</div><div style="padding-bottom:8px">/ 100점<br><span class="sub">${prev ? `지난번 ${Math.round(prev.score)}점` : '첫 측정'}</span></div></div>
+      <p style="margin:.6em 0 0">${isNaN(s) ? '비교할 수 있는 지표가 없어요. 기준을 다시 찍어주세요.' : s >= 100 ? '바른 자세 기준을 넘었어요! 기준을 한 단계 올려 다시 찍어보세요.' : s >= 80 ? '평소 자세가 바른 자세에 거의 도달했어요.' : s >= 50 ? '절반 넘게 왔어요. 턱 당기기와 어깨 펴기를 조금 더 신경 써 보세요.' : '처음 자연 자세에 가까워요. 다음 알림까지 바른 자세를 의식해 보세요.'}</p>`;
+  }
+  const rows = METRICS.map(M => {
+    const p = sc?.parts.find(x => x.k === M.k);
+    return `<div class="m"><span class="sub">${M.name}</span><b>${m ? fmtV(M, m[M.k]) : fmtV(M, L.ideal[M.k])}</b>
+      <span class="sub">자연 ${fmtV(M, L.natural[M.k])} → 바른 ${fmtV(M, L.ideal[M.k])}${p ? ` · 도달 ${Math.round(p.p * 100)}%` : ''}</span><div class="sub" style="font-size:13px;margin-top:4px">${M.desc}</div></div>`;
+  }).join('');
+  $('resMetrics').innerHTML = `<h3>세부 지표</h3><div class="mgrid">${rows}</div>${m ? `<p class="sub">측정 흔들림: 목 각도 ±${m.neckSpread.toFixed(1)}° (연속 촬영 프레임 간 편차)</p>` : ''}`;
+  drawCompare(L, m);
+  $('btnRetry').onclick = () => startSession(L, m ? 'check' : 'ideal');
+  $('btnRetry').textContent = m ? '다시 측정' : '바른 자세 다시 찍기';
+}
+$('btnHome').addEventListener('click', () => { renderHome(); show('home'); });
+
+renderHome();
+}
+</script>
+</body>
+</html>
