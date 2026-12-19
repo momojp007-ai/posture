@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "자세 체크",
-  "short_name": "자세 체크",
+  "name": "거북이는 바다로",
+  "short_name": "거북이는 바다로",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
