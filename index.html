@@ -147,9 +147,9 @@ ul.tips li::before{content:"";position:absolute;left:4px;top:.72em;width:7px;hei
 #resMetrics details summary{font-size:18px}
 </style>
 <div class="card" id="resTop"></div>
-<div class="card"><h3>옆모습 비교</h3><canvas id="cmp" width="720" height="720"></canvas>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px"><h3 style="margin:0">옆모습 비교</h3><button id="btnPhoto" style="min-height:48px;font-size:16px;padding:0 16px">사진 끄기</button></div><canvas id="cmp" width="720" height="720"></canvas>
 <div class="legend"><span><i style="background:#4a8a83"></i>바른 자세 기준</span><span><i style="background:#b4bbbf"></i>처음 자연 자세</span><span id="lgCur"><i style="background:#d08a45"></i>이번 측정</span></div>
-<p class="sub" style="text-align:center;margin:0">어깨 위치와 머리 크기를 맞춰 겹쳤어요. 점선은 어깨를 지나는 수직선이에요.</p></div>
+<p class="sub" id="photoNote" style="text-align:center;margin:0 0 4px"></p><p class="sub" style="text-align:center;margin:0">어깨 위치와 머리 크기를 맞춰 겹쳤어요. 점선은 어깨를 지나는 수직선이에요.</p></div>
 <div class="card" id="resMetrics"></div>
 <div style="display:grid;gap:10px"><button class="pri" id="btnHome">처음으로</button><button id="btnRetry">다시 측정</button></div>
 </section>
@@ -414,7 +414,7 @@ function captureFrame(a, ok, now) {
     neck: median(neckArr), neckSpread: std(neckArr),
     headFwd: median(good.map(g => g.headFwd)),
     trunk: shArr.length >= good.length * 0.6 ? median(shArr) : null,
-    side: good[0].side, headN: median(good.map(g => g.headN)),
+    side: good[0].side, f: good[0].f, headN: median(good.map(g => g.headN)),
     pts: ['ear', 'sh', 'hip', 'nose'].reduce((o, k) => (o[k] = { x: median(good.map(g => g[k].x * g.f)), y: median(good.map(g => g[k].y)) }, o), {}),
     headLen: median(good.map(g => g.headLen)),
     raw: ['ear', 'sh', 'hip'].reduce((o, k) => (o[k] = { x: median(good.map(g => g[k].nx)), y: median(good.map(g => g[k].ny)) }, o), {}),
@@ -423,7 +423,7 @@ function captureFrame(a, ok, now) {
   finishCapture(m);
 }
 function snapshot() {
-  try { const c = document.createElement('canvas'); const s = 240 / video.videoHeight; c.width = Math.round(video.videoWidth * s); c.height = 240; c.getContext('2d').drawImage(video, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.7); } catch (e) { return null; }
+  try { const c = document.createElement('canvas'); const s = 480 / video.videoHeight; c.width = Math.round(video.videoWidth * s); c.height = 480; c.getContext('2d').drawImage(video, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.75); } catch (e) { return null; }
 }
 
 function finishCapture(m) {
@@ -494,17 +494,44 @@ function drawLive(a) {
 function renderChecks(cs) {
   $('checks').innerHTML = cs.map(c => `<span class="${c.ok ? 'ok' : 'no'}">${c.ok ? '✓' : '✕'} ${esc(c.label)}</span>`).join('');
 }
-function drawCompare(L, m) {
+const imgCache = new Map();
+function loadImg(src) {
+  if (!imgCache.has(src)) imgCache.set(src, new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }));
+  return imgCache.get(src);
+}
+let showPhotos = true, lastCmp = null;
+// 기록의 어깨점을 캔버스 기준점에 맞추고, 머리 크기로 배율을 맞춰 사진을 그림 (막대 그림과 같은 기준)
+function drawPhoto(ctx, img, rec, alpha, cx, cy, scale) {
+  if (!img || !rec.raw || !rec.headN) return;
+  const tw = img.naturalWidth, th = img.naturalHeight;
+  const k = scale / (rec.headN * th), f = rec.f || Math.sign(rec.pts.sh.x) || 1;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(cx, cy); ctx.scale(k * f, k);
+  ctx.drawImage(img, -rec.raw.sh.x * tw, -rec.raw.sh.y * th, tw, th);
+  ctx.restore();
+}
+async function drawCompare(L, m) {
+  lastCmp = [L, m];
   const c = $('cmp'), ctx = c.getContext('2d'), S0 = c.width;
-  ctx.clearRect(0, 0, S0, S0);
   const scale = S0 * 0.08, cx = S0 * 0.45, cy = S0 * 0.32;
+  // 이번 측정(기준 촬영 직후엔 처음 자연 자세)을 75%, 바른 자세를 25%로 겹침
+  const cur = m || L.natural, ideal = L.ideal;
+  const hasPhoto = !!(cur?.thumb || ideal?.thumb);
+  $('btnPhoto').classList.toggle('hidden', !hasPhoto);
+  const [ci, ii] = showPhotos && hasPhoto ? await Promise.all([cur?.thumb ? loadImg(cur.thumb) : null, ideal?.thumb ? loadImg(ideal.thumb) : null]) : [null, null];
+  if (lastCmp[0] !== L || lastCmp[1] !== m) return;
+  ctx.clearRect(0, 0, S0, S0);
+  if (ci) drawPhoto(ctx, ci, cur, 0.75, cx, cy, scale);
+  if (ii) drawPhoto(ctx, ii, ideal, 0.25, cx, cy, scale);
+  if (ci || ii) { ctx.save(); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(0, 0, S0, S0); ctx.restore(); }
   const norm = (rec) => { const sh = rec.pts.sh, k = scale / rec.headLen; const t = p => p && ({ x: cx + (p.x - sh.x) * k, y: cy + (p.y - sh.y) * k }); return { ear: t(rec.pts.ear), sh: t(sh), hip: rec.trunk != null ? t(rec.pts.hip) : null }; };
-  ctx.save(); ctx.strokeStyle = '#8a948f'; ctx.setLineDash([8, 10]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, 20); ctx.lineTo(cx, S0 - 20); ctx.stroke(); ctx.restore();
+  ctx.save(); ctx.strokeStyle = ci || ii ? 'rgba(255,255,255,.9)' : '#8a948f'; ctx.setLineDash([8, 10]); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, 20); ctx.lineTo(cx, S0 - 20); ctx.stroke(); ctx.restore();
   if (L.natural) drawStick(ctx, norm(L.natural), '#b4bbbf', S0, S0, [14, 10], 7);
   if (L.ideal) drawStick(ctx, norm(L.ideal), '#4a8a83', S0, S0, null, 9);
   if (m) drawStick(ctx, norm(m), '#d08a45', S0, S0, null, 7);
-  ctx.fillStyle = '#8a948f'; ctx.font = '28px "Pretendard Variable", sans-serif'; ctx.fillText('얼굴 방향 →', S0 - 190, S0 - 24);
+  ctx.save(); ctx.font = '600 28px "Pretendard Variable", sans-serif'; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(S0 - 214, S0 - 64, 194, 46); ctx.fillStyle = '#4b5357'; ctx.fillText('얼굴 방향 →', S0 - 198, S0 - 30); ctx.restore();
+  $('photoNote').textContent = ci || ii ? `사진 겹침: ${m ? "이번 측정" : "처음 자연 자세"} 75% · 바른 자세 25%` : '';
 }
+$('btnPhoto').addEventListener('click', () => { showPhotos = !showPhotos; $('btnPhoto').textContent = showPhotos ? '사진 끄기' : '사진 켜기'; if (lastCmp) drawCompare(...lastCmp); });
 
 function fmtV(M, v) { return v == null ? '측정 안 됨' : M.unit === '°' ? v.toFixed(1) + '°' : v.toFixed(2); }
 function showResult(L, m, sc) {
