@@ -506,6 +506,7 @@ function showResult(L, m, sc) {
 $('btnHome').addEventListener('click', () => { renderHome(); show('home'); });
 
 renderHome();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW 등록 실패', e));
 }
 </script>
 </body>
