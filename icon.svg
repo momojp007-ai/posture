@@ -29,9 +29,7 @@
 <!-- 머리 -->
 <g clip-path="url(#L)">
   <circle cx="256" cy="248" r="168" fill="#9fdc8b"/>
-  <g clip-path="url(#head)" fill="#86cb72">
-    <circle cx="150" cy="150" r="30"/><circle cx="226" cy="110" r="22"/><circle cx="112" cy="250" r="20"/><circle cx="150" cy="342" r="16"/>
-  </g>
+  
   <!-- 거북이 눈 -->
   <ellipse cx="186" cy="262" rx="38" ry="42" fill="#3a2f2a"/>
   <circle cx="172" cy="246" r="14" fill="#ffffff"/>
