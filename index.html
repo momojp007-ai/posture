@@ -8,23 +8,33 @@
 <link rel="icon" href="icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1f9d6b">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-title" content="자세 체크">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f7f5,#0f1513);--card:light-dark(#ffffff,#18211e);--ink:light-dark(#14201b,#e8f0ec);--sub:light-dark(#5b6a63,#9aaba3);--line:light-dark(#dce5e0,#2a3631);--acc:#1f9d6b;--warn:#e0782f;--bad:#d64545}
+/* 테라피·클리닉 톤: 흰색 + 옅은 회색, 차분한 세이지 틸 포인트 */
+:root{color-scheme:light;--bg:#f3f4f5;--card:#ffffff;--soft:#f7f8f8;--ink:#1e2427;--sub:#6b7377;--line:#e6e8e9;--acc:#4a8a83;--acc-ink:#2f6762;--acc-soft:#ebf3f2;--warn:#c48a45;--bad:#c0605a;--shadow:0 1px 2px rgba(25,35,40,.04),0 10px 30px rgba(25,35,40,.05)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{line-height:1.2;margin:0 0 .4em}
-button{font:inherit;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
-button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-input[type=text]{font-size:16px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
-.wrap{max-width:720px;margin:0 auto;padding:20px 16px 60px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.sub{color:var(--sub);font-size:14px}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.7 "Pretendard Variable",Pretendard,-apple-system,system-ui,sans-serif;letter-spacing:-0.01em;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.3;margin:0 0 .5em;letter-spacing:-0.025em}
+h1{font-size:28px;font-weight:700}h2{font-size:24px;font-weight:700}h3{font-size:20px;font-weight:650}
+p{margin:0 0 .8em}
+button{font:inherit;font-size:18px;font-weight:600;min-height:52px;padding:0 22px;border-radius:14px;border:0;background:var(--soft);color:var(--ink);cursor:pointer;transition:background .15s,transform .1s}
+button:active{transform:scale(.98)}
+button.pri{background:var(--acc);color:#fff;box-shadow:0 6px 16px rgba(74,138,131,.25)}
+button.pri:active{background:var(--acc-ink)}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--sub)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid rgba(74,138,131,.45);outline-offset:2px}
+input[type=text]{font:inherit;font-size:18px;min-height:52px;padding:0 16px;border-radius:14px;border:1px solid transparent;background:var(--soft);color:var(--ink);width:100%}
+input[type=text]:focus{border-color:var(--acc);background:#fff;outline:none}
+input[type=checkbox],input[type=range]{accent-color:var(--acc)}
+input[type=range]{width:100%;height:48px}
+.wrap{max-width:560px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 20px calc(48px + env(safe-area-inset-bottom))}
+.card{background:var(--card);border-radius:22px;padding:22px 20px;margin:14px 0;box-shadow:var(--shadow)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>button{flex:1 1 140px}
+.sub{color:var(--sub);font-size:16px}
 .hidden{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -34,90 +44,114 @@ input[type=text]{font-size:16px;min-height:44px;padding:0 12px;border-radius:12p
 <!-- 홈 -->
 <section id="home" class="wrap">
 <style>
-.hero{display:flex;gap:16px;align-items:center;margin-bottom:8px}
-.hero svg{flex:none}
-.loc h3{font-size:20px}
-.bars{display:grid;gap:4px;margin-top:10px}
-.bar span.sub{white-space:nowrap}.bar{display:grid;grid-template-columns:auto minmax(0,1fr) 36px;gap:8px;align-items:center;font-size:13px}
-.bar i{display:block;height:10px;border-radius:5px;background:var(--acc)}
-.track{background:var(--line);border-radius:5px}
-details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
-label.set{display:grid;gap:4px;margin:10px 0;font-size:14px}
+.hero{display:flex;gap:16px;align-items:center;padding:8px 4px 10px}
+.hero img{flex:none;border-radius:18px;box-shadow:var(--shadow)}
+.hero .sub{margin-top:2px}
+.loc h3{margin-bottom:.2em}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:16px;color:var(--acc-ink);background:var(--acc-soft);padding:4px 12px;border-radius:99px}
+.status.todo{color:var(--warn);background:#fbf3ea}
+.bars{display:grid;gap:10px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.bar{display:grid;grid-template-columns:auto minmax(0,1fr) 40px;gap:12px;align-items:center;font-size:16px}
+.bar span.sub{white-space:nowrap}
+.bar b{text-align:right;font-weight:650}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--acc)}
+.track{background:#eef0f1;border-radius:4px}
+.locbtns{margin-top:18px}
+.locbtns .minor{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.locbtns .minor button{white-space:nowrap;padding:0 10px}
+.locbtns .minor button.ghost{grid-column:1/-1;min-height:48px;font-weight:500}
+details summary{cursor:pointer;min-height:52px;display:flex;align-items:center;justify-content:space-between;font-weight:650;font-size:20px;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"＋";color:var(--sub);font-weight:400}
+details[open] summary::after{content:"−"}
+label.set{display:grid;gap:2px;margin:14px 0 4px;font-size:18px}
+label.set b{color:var(--acc-ink)}
+.toggle{display:flex;align-items:center;justify-content:space-between;min-height:52px}
+.toggle input{width:28px;height:28px}
+ul.tips{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+ul.tips li{position:relative;padding-left:22px}
+ul.tips li::before{content:"";position:absolute;left:4px;top:.72em;width:7px;height:7px;border-radius:50%;background:var(--acc)}
 </style>
 <div class="hero">
-<img src="icon.svg" width="72" height="72" alt="" style="border-radius:16px;flex:none">
-<div><h1 style="font-size:32px">자세 체크</h1><div class="sub">옆모습 사진으로 거북목·라운드 숄더를 측정해요</div></div>
+<img src="icon.svg" width="64" height="64" alt="">
+<div><h1 style="margin:0">자세 체크</h1><div class="sub">옆모습 사진으로 거북목·라운드 숄더를 측정해요</div></div>
 </div>
 
 <div id="locList"></div>
 
 <div class="card" id="addBox">
 <h3>장소 추가</h3>
-<p class="sub" style="margin:0 0 10px">책상마다 따로 등록하세요. 기준 사진은 그 장소에서만 비교해요.</p>
-<form id="addForm" class="row"><input type="text" id="locName" placeholder="예: 집 책상" maxlength="20" style="flex:1 1 180px"><button class="pri" type="submit">추가하고 기준 촬영</button></form>
+<p class="sub">책상마다 따로 등록하세요. 기준 사진은 그 장소에서만 비교해요.</p>
+<form id="addForm" style="display:grid;gap:10px"><input type="text" id="locName" placeholder="예: 집 책상" maxlength="20"><button class="pri" type="submit">추가하고 기준 촬영</button></form>
 </div>
 
 <div class="card">
 <h3>정확하게 찍는 법</h3>
-<ul style="margin:0;padding-left:20px">
-<li>폰은 매번 같은 물건(모니터 받침, 책 등)에 기대 세우고, <b>폰 아랫면이 닿는 자리에 테이프로 선</b>을 그어두세요. 기대는 물건과 그 선 사이 거리가 같으면 각도도 거의 같아져요.</li><li>폰 각도가 기준과 다르면 삐 소리로 안내해요. 소리가 빨라지는 쪽으로 천천히 움직이다가 "딩" 소리가 나면 맞은 거예요.</li>
+<ul class="tips">
+<li>폰은 매번 같은 물건(모니터 받침, 책 등)에 기대 세우고, <b>폰 아랫면이 닿는 자리에 테이프로 선</b>을 그어두세요.</li>
+<li>폰 각도가 기준과 다르면 삐 소리로 안내해요. 소리가 빨라지는 쪽으로 천천히 움직이다가 "딩" 소리가 나면 맞은 거예요.</li>
 <li>의자를 돌려 <b>항상 같은 쪽 옆모습</b>이 카메라를 향하게 하세요.</li>
-<li>촬영 중에는 화면을 보지 말고 정면의 한 지점을 보세요. 음성으로 안내해요.</li>
-<li>손은 무릎 위에. 귀와 어깨가 머리카락이나 후드에 가리지 않게 해주세요.</li>
+<li>촬영 중에는 화면 대신 정면의 한 지점을 보세요. 음성으로 안내해요.</li>
+<li>손은 무릎 위에 두고, 귀와 어깨가 머리카락이나 옷에 가리지 않게 해주세요.</li>
 </ul>
 </div>
 
 <details class="card">
 <summary>설정</summary>
-<label class="set">음성 안내 <span class="row"><input type="checkbox" id="setVoice" style="width:22px;height:22px"> 켜기</span></label>
-<label class="set">측면 판정 기준 (작을수록 엄격): <b id="vSep"></b><input type="range" id="setSep" min="0.4" max="1.6" step="0.1"></label>
-<label class="set">폰 좌우 기울기 허용 오차: <b id="vRoll"></b><input type="range" id="setRoll" min="1" max="8" step="0.5"></label>
-<label class="set">폰 앞뒤 기울기 허용 오차: <b id="vPitch"></b><input type="range" id="setPitch" min="3" max="20" step="1"></label>
-<label class="set">거리 허용 오차: <b id="vDist"></b><input type="range" id="setDist" min="0.05" max="0.3" step="0.01"></label>
-<p class="sub">3시간 알림은 웹에서는 안정적으로 보낼 수 없어서, 지금은 폰의 반복 알람으로 대신해주세요.</p>
+<label class="set toggle">음성 안내 <input type="checkbox" id="setVoice"></label>
+<label class="set">측면 판정 기준 (작을수록 엄격) <b id="vSep"></b><input type="range" id="setSep" min="0.4" max="1.6" step="0.1"></label>
+<label class="set">폰 좌우 기울기 허용 오차 <b id="vRoll"></b><input type="range" id="setRoll" min="1" max="8" step="0.5"></label>
+<label class="set">폰 앞뒤 기울기 허용 오차 <b id="vPitch"></b><input type="range" id="setPitch" min="3" max="20" step="1"></label>
+<label class="set">거리 허용 오차 <b id="vDist"></b><input type="range" id="setDist" min="0.05" max="0.3" step="0.01"></label>
+<p class="sub" style="margin-top:12px">3시간 알림은 웹에서는 안정적으로 보낼 수 없어서, 지금은 폰의 반복 알람으로 대신해주세요.</p>
 </details>
 </section>
 
 <!-- 카메라 -->
 <section id="cam" class="hidden">
 <style>
-#cam{position:fixed;inset:0;background:#000;color:#fff;display:flex;flex-direction:column}
-.stage{position:relative;flex:1;overflow:hidden}
+#cam{position:fixed;inset:0;background:#fff;display:flex;flex-direction:column}
+.top{padding:max(14px,env(safe-area-inset-top)) 20px 14px;background:#fff;border-bottom:1px solid var(--line)}
+.top h2{font-size:20px;margin:0 0 4px}
+.top #camHint{font-size:18px;color:var(--sub);line-height:1.55}
+.stage{position:relative;flex:1;overflow:hidden;background:#111416}
 .stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.top{padding:12px 16px;background:rgba(0,0,0,.6)}
-.top h2{font-size:20px}
-.msg{position:absolute;left:0;right:0;bottom:0;padding:16px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:22px;font-weight:700;text-align:center}
-.checks{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;background:#111}
-.checks span{font-size:13px;padding:4px 10px;border-radius:99px;background:#333}
-.checks span.ok{background:#1f9d6b}
-.checks span.no{background:#8a3a1c}
-.camfoot{display:flex;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#111}
-.camfoot button{background:#222;color:#fff;border-color:#444}
-.prog{position:absolute;top:0;left:0;height:6px;background:var(--acc);width:0}
+.msg{position:absolute;left:12px;right:12px;bottom:12px;padding:16px 18px;border-radius:18px;background:rgba(255,255,255,.94);color:var(--ink);font-size:20px;font-weight:650;text-align:center;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.checks{display:flex;flex-wrap:wrap;gap:8px;padding:14px 20px 4px;background:#fff}
+.checks span{font-size:16px;padding:6px 12px;border-radius:99px;background:var(--soft);color:var(--sub)}
+.checks span.ok{background:var(--acc-soft);color:var(--acc-ink)}
+.checks span.no{background:#fbeeed;color:var(--bad)}
+.camfoot{display:flex;flex-direction:column;gap:6px;padding:10px 20px calc(14px + env(safe-area-inset-bottom));background:#fff}
+.camfoot button{width:100%}
+.prog{position:absolute;top:0;left:0;height:5px;background:var(--acc);width:0}
 </style>
-<div class="top"><h2 id="camTitle"></h2><div id="camHint" style="font-size:14px;opacity:.85"></div></div>
+<div class="top"><h2 id="camTitle"></h2><div id="camHint"></div></div>
 <div class="stage"><video id="video" playsinline muted></video><canvas id="overlay"></canvas><div class="prog" id="prog"></div><div class="msg" id="msg">준비 중…</div></div>
 <div class="checks" id="checks"></div>
-<div class="camfoot"><button id="btnCancel">취소</button><span class="sub" id="camInfo" style="color:#aaa;align-self:center"></span></div>
+<div class="camfoot"><span class="sub" id="camInfo"></span><button class="ghost" id="btnCancel">취소</button></div>
 </section>
 
 <!-- 결과 -->
 <section id="result" class="wrap hidden">
 <style>
-.score{font-size:64px;font-weight:700;line-height:1}
-.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
-.m{border:1px solid var(--line);border-radius:12px;padding:10px}
-.m b{font-size:22px;display:block}.m .ref b{font-size:inherit;display:inline}.ref{margin-top:6px;font-size:13px;padding:6px 8px;border-radius:8px;background:light-dark(#e6f4ee,#14302a)}
-#cmp{width:100%;max-width:360px;aspect-ratio:1;display:block;margin:0 auto;border-radius:12px;background:light-dark(#eef3f0,#111a17)}
-.legend{display:flex;gap:14px;justify-content:center;font-size:13px;flex-wrap:wrap}
-.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.score{font-size:76px;font-weight:300;line-height:1;letter-spacing:-0.04em}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.m{background:var(--soft);border-radius:18px;padding:16px 18px;display:grid;gap:4px}
+.m b{font-size:28px;font-weight:600;display:block;letter-spacing:-0.02em}
+.m .ref b{font-size:inherit;display:inline;font-weight:650}
+.ref{margin-top:6px;font-size:16px;padding:8px 12px;border-radius:12px;background:var(--acc-soft);color:var(--acc-ink)}
+.m .sub.desc{font-size:16px;margin-top:2px}
+#cmp{width:100%;max-width:400px;aspect-ratio:1;display:block;margin:0 auto 12px;border-radius:18px;background:var(--soft)}
+.legend{display:flex;gap:16px;justify-content:center;font-size:16px;flex-wrap:wrap;margin-bottom:8px}
+.legend i{display:inline-block;width:16px;height:5px;border-radius:3px;margin-right:6px;vertical-align:middle}
+#resMetrics details summary{font-size:18px}
 </style>
 <div class="card" id="resTop"></div>
 <div class="card"><h3>옆모습 비교</h3><canvas id="cmp" width="720" height="720"></canvas>
-<div class="legend"><span><i style="background:#1f9d6b"></i>바른 자세 기준</span><span><i style="background:#8a948f"></i>처음 자연 자세</span><span id="lgCur"><i style="background:#e0782f"></i>이번 측정</span></div>
-<p class="sub" style="text-align:center">어깨 위치를 맞추고 머리 크기로 크기를 맞춰 겹쳤어요. 점선은 어깨를 지나는 수직선이에요.</p></div>
+<div class="legend"><span><i style="background:#4a8a83"></i>바른 자세 기준</span><span><i style="background:#b4bbbf"></i>처음 자연 자세</span><span id="lgCur"><i style="background:#d08a45"></i>이번 측정</span></div>
+<p class="sub" style="text-align:center;margin:0">어깨 위치와 머리 크기를 맞춰 겹쳤어요. 점선은 어깨를 지나는 수직선이에요.</p></div>
 <div class="card" id="resMetrics"></div>
-<div class="row"><button class="pri" id="btnHome">처음으로</button><button id="btnRetry">다시 측정</button></div>
+<div style="display:grid;gap:10px"><button class="pri" id="btnHome">처음으로</button><button id="btnRetry">다시 측정</button></div>
 </section>
 
 <script type="module">
@@ -226,13 +260,14 @@ function renderHome() {
     const hist = (L.history || []).slice(-10);
     const bars = hist.map(h => `<div class="bar"><span class="sub">${fmtDate(h.t)}</span><span class="track"><i style="width:${Math.max(2, Math.min(100, h.score))}%;background:${h.score >= 70 ? 'var(--acc)' : h.score >= 40 ? 'var(--warn)' : 'var(--bad)'}"></i></span><b>${Math.round(h.score)}</b></div>`).join('');
     return `<div class="card loc"><h3>${esc(L.name)}</h3>
-      <div class="sub">${ready ? `기준 완료 · ${L.side === 'L' ? '왼쪽' : '오른쪽'} 옆모습 · 측정 ${(L.history || []).length}회` : '기준 촬영이 아직 끝나지 않았어요'}</div>
+      <span class="status ${ready ? '' : 'todo'}">${ready ? `기준 완료 · ${L.side === 'L' ? '왼쪽' : '오른쪽'} 옆모습 · ${(L.history || []).length}회 측정` : '기준 촬영 필요'}</span>
       ${bars ? `<div class="bars">${bars}</div>` : ''}
-      <div class="row" style="margin-top:12px">
-        ${ready ? `<button class="pri" data-act="check" data-id="${L.id}">지금 자세 확인</button>` : ''}
-        <button data-act="rebase" data-id="${L.id}">${ready ? '기준 다시 찍기' : '기준 촬영 시작'}</button>
-        ${ready ? `<button data-act="ideal" data-id="${L.id}">바른 자세만 다시</button>` : ''}
-        <button data-act="del" data-id="${L.id}" aria-label="장소 삭제">삭제</button>
+      <div class="locbtns" style="display:grid;gap:10px">
+        ${ready ? `<button class="pri" data-act="check" data-id="${L.id}">지금 자세 확인</button>` : `<button class="pri" data-act="rebase" data-id="${L.id}">기준 촬영 시작</button>`}
+        <div class="minor">
+          ${ready ? `<button data-act="rebase" data-id="${L.id}">기준 다시 찍기</button><button data-act="ideal" data-id="${L.id}">바른 자세만 다시</button>` : ''}
+          <button class="ghost" data-act="del" data-id="${L.id}" aria-label="장소 삭제">이 장소 삭제</button>
+        </div>
       </div></div>`;
   }).join('') || '<p class="sub">아직 등록된 장소가 없어요. 아래에서 첫 장소를 추가하세요.</p>';
   $('setVoice').checked = S.voice; $('setSep').value = S.sepMax; $('setRoll').value = S.rollTol; $('setPitch').value = S.pitchTol; $('setDist').value = S.distTol;
@@ -465,10 +500,10 @@ function drawCompare(L, m) {
   const scale = S0 * 0.08, cx = S0 * 0.45, cy = S0 * 0.32;
   const norm = (rec) => { const sh = rec.pts.sh, k = scale / rec.headLen; const t = p => p && ({ x: cx + (p.x - sh.x) * k, y: cy + (p.y - sh.y) * k }); return { ear: t(rec.pts.ear), sh: t(sh), hip: rec.trunk != null ? t(rec.pts.hip) : null }; };
   ctx.save(); ctx.strokeStyle = '#8a948f'; ctx.setLineDash([8, 10]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, 20); ctx.lineTo(cx, S0 - 20); ctx.stroke(); ctx.restore();
-  if (L.natural) drawStick(ctx, norm(L.natural), '#8a948f', S0, S0, [14, 10], 7);
-  if (L.ideal) drawStick(ctx, norm(L.ideal), '#1f9d6b', S0, S0, null, 9);
-  if (m) drawStick(ctx, norm(m), '#e0782f', S0, S0, null, 7);
-  ctx.fillStyle = '#8a948f'; ctx.font = '26px "IBM Plex Sans KR", sans-serif'; ctx.fillText('얼굴 방향 →', S0 - 190, S0 - 24);
+  if (L.natural) drawStick(ctx, norm(L.natural), '#b4bbbf', S0, S0, [14, 10], 7);
+  if (L.ideal) drawStick(ctx, norm(L.ideal), '#4a8a83', S0, S0, null, 9);
+  if (m) drawStick(ctx, norm(m), '#d08a45', S0, S0, null, 7);
+  ctx.fillStyle = '#8a948f'; ctx.font = '28px "Pretendard Variable", sans-serif'; ctx.fillText('얼굴 방향 →', S0 - 190, S0 - 24);
 }
 
 function fmtV(M, v) { return v == null ? '측정 안 됨' : M.unit === '°' ? v.toFixed(1) + '°' : v.toFixed(2); }
@@ -491,7 +526,7 @@ function showResult(L, m, sc) {
   const rows = METRICS.map(M => {
     const p = sc?.parts.find(x => x.k === M.k);
     return `<div class="m"><span class="sub">${M.name}</span><b>${m ? fmtV(M, m[M.k]) : fmtV(M, L.ideal[M.k])}</b>
-      <span class="sub">자연 ${fmtV(M, L.natural[M.k])} → 바른 ${fmtV(M, L.ideal[M.k])}${p ? ` · 도달 ${Math.round(p.p * 100)}%` : ''}</span><div class="ref">건강 기준 <b>${fmtV(M, M.ref)}</b> (${M.refText})${(m || L.ideal)[M.k] != null ? ` · 지금 ${fmtV(M, Math.abs((m || L.ideal)[M.k] - M.ref))} 차이` : ''}</div><div class="sub" style="font-size:13px;margin-top:4px">${M.desc}</div></div>`;
+      <span class="sub">자연 ${fmtV(M, L.natural[M.k])} → 바른 ${fmtV(M, L.ideal[M.k])}${p ? ` · 도달 ${Math.round(p.p * 100)}%` : ''}</span><div class="ref">건강 기준 <b>${fmtV(M, M.ref)}</b> (${M.refText})${(m || L.ideal)[M.k] != null ? ` · 지금 ${fmtV(M, Math.abs((m || L.ideal)[M.k] - M.ref))} 차이` : ''}</div><div class="sub desc">${M.desc}</div></div>`;
   }).join('');
   const rec = m || L.ideal, tilted = rec.roll != null && rec.roll > 3;
   $('resMetrics').innerHTML = `<h3>세부 지표</h3><div class="mgrid">${rows}</div>${m ? `<p class="sub">측정 흔들림: 목 각도 ±${m.neckSpread.toFixed(1)}° (연속 촬영 프레임 간 편차)</p>` : ''}
