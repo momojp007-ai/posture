@@ -90,6 +90,7 @@ main{position:relative;overflow:hidden}
 <header class="appbar">
 <img src="icon.svg" alt="">
 <h1>거북이는 바다로</h1>
+<button class="iconbtn" id="btnSound" aria-label="소리 끄기"></button>
 <button class="iconbtn" id="btnGear" aria-label="설정과 안내"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 
@@ -129,7 +130,8 @@ main{position:relative;overflow:hidden}
 <div class="pane hidden" id="tab-places">
   <div><h2>장소</h2><p class="sub" id="placeNote"></p></div>
   <div class="listwrap"><div class="grid2" id="placeList"></div></div>
-  <button class="ghost" id="btnClearPlace">이 장소의 기준·기록 지우기</button>
+  <div class="hidden" id="placeBox" style="display:grid;grid-template-columns:1fr auto;gap:8px"><input type="text" id="placeInput" maxlength="10" aria-label="장소 이름"><button id="btnPlaceOk">저장</button></div>
+  <div class="rowbtns" style="grid-template-columns:1fr 1fr 1fr"><button id="btnPlaceRename">이름 바꾸기</button><button id="btnPlaceAdd">+ 추가</button><button class="ghost" id="btnPlaceDel">삭제</button></div>
 </div>
 </main>
 
@@ -162,7 +164,7 @@ ul.tips li::before{content:"";position:absolute;left:4px;top:.7em;width:7px;heig
 <div class="seg" id="sheetSeg"><button data-sp="set" aria-selected="true">설정</button><button data-sp="guide" aria-selected="false">촬영 안내</button><button data-sp="backup" aria-selected="false">백업</button></div>
 <div class="spane" id="sp-set">
   <div class="card" style="display:grid;gap:10px">
-    <label class="set toggle">음성 안내 <input type="checkbox" id="setVoice"></label>
+    <label class="set toggle">소리 안내 (음성·삐 소리) <input type="checkbox" id="setVoice"></label>
     <label class="set">측면 판정 기준 (작을수록 엄격) <b id="vSep"></b><input type="range" id="setSep" min="0.4" max="1.6" step="0.1"></label>
     <label class="set">폰 좌우 기울기 허용 오차 <b id="vRoll"></b><input type="range" id="setRoll" min="1" max="8" step="0.5"></label>
     <label class="set">폰 앞뒤 기울기 허용 오차 <b id="vPitch"></b><input type="range" id="setPitch" min="3" max="20" step="1"></label>
@@ -370,7 +372,7 @@ const median = a => { const s = [...a].sort((x, y) => x - y); const n = s.length
 const std = a => { const m = a.reduce((x, y) => x + y, 0) / a.length; return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / a.length); };
 
 // ---------- 저장: 거북(사람) × 장소마다 기준 사진과 기록 ----------
-const PLACE_PRESETS = ['거실', '방', '서재', '사무실', '학교', '도서관', '카페', '식탁'];
+const PLACE_PRESETS = ['거실', '방', '사무실', '학교', '카페', '식탁'];   // 처음 기본 목록. 이후 이름 바꾸기·추가·삭제 가능
 const KNUM = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'];
 function korNum(n) {   // 1→일, 2→이, 10→십, 11→십일, 23→이십삼
   if (n < 10) return KNUM[n];
@@ -403,7 +405,10 @@ function normalize() {
   store.people = store.people || []; store.profiles = store.profiles || []; store.places = store.places || []; store.cur = store.cur || {};
   if (!store.people.length) store.people.push({ id: 'P1', name: '거북일' });
   if (!store.people.some(p => p.id === store.cur.personId)) store.cur.personId = store.people[0].id;
-  if (!store.cur.place) store.cur.place = PLACE_PRESETS[0];
+  // 장소 목록: 기본 목록 + 예전에 직접 만든 장소 + 기록이 남아 있는 장소
+  if (!Array.isArray(store.placeList)) store.placeList = [...new Set([...PLACE_PRESETS, ...store.places, ...store.profiles.map(x => x.place)])];
+  if (!store.placeList.length) store.placeList = [...PLACE_PRESETS];
+  if (!store.placeList.includes(store.cur.place)) store.cur.place = store.placeList[0];
   if (!store.cur.camMode) store.cur.camMode = 'self';
 }
 normalize();
@@ -421,7 +426,8 @@ function flash(text) {
 }
 const S = store.settings;
 const person = id => store.people.find(p => p.id === id);
-const allPlaces = () => [...PLACE_PRESETS, ...store.places.filter(p => !PLACE_PRESETS.includes(p))];
+const allPlaces = () => store.placeList;
+const hasBatchim = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 !== 0; };
 function profileOf(pid, place, create) {
   let L = store.profiles.find(x => x.personId === pid && x.place === place);
   if (!L && create) { L = { id: 'F' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), personId: pid, place, history: [] }; store.profiles.push(L); }
@@ -444,6 +450,7 @@ function say(text, force) {
 }
 let actx;
 function beep(freq = 880, ms = 120) {
+  if (!S.voice) { if (freq > 1) try { navigator.vibrate?.(Math.min(ms, 200)); } catch (e) {} return; }
   try { actx = actx || new AudioContext(); const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = freq; g.gain.value = 0.15; o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + ms / 1000); } catch (e) {}
 }
 
@@ -562,7 +569,6 @@ function renderAll() {
     const X = profileOf(P.id, pl, false);
     return `<button class="pick place ${pl === place ? 'on' : ''}" data-place="${esc(pl)}"><b>${esc(pl)}</b><small>${ready(X) ? '✓ 기준' : X?.natural ? '절반' : '기준 없음'}</small></button>`;
   }).join('');
-  $('btnClearPlace').classList.toggle('hidden', !L || !(L.natural || (L.history || []).length));
   // 설정 시트
   $('setVoice').checked = S.voice; $('setSep').value = S.sepMax; $('setRoll').value = S.rollTol; $('setPitch').value = S.pitchTol; $('setDist').value = S.distTol;
   $('vSep').textContent = S.sepMax; $('vRoll').textContent = '±' + S.rollTol + '°'; $('vPitch').textContent = '±' + S.pitchTol + '°'; $('vDist').textContent = '±' + Math.round(S.distTol * 100) + '%';
@@ -597,7 +603,7 @@ $('acts').addEventListener('click', e => {
 
 // ---------- 거북s 탭 ----------
 let pending = null;   // 한 번 더 누르면 지우는 버튼
-function resetPending() { pending = null; $('btnDelTurtle').textContent = '삭제'; $('btnClearPlace').textContent = '이 장소의 기준·기록 지우기'; $('renameBox').classList.add('hidden'); }
+function resetPending() { pending = null; $('btnDelTurtle').textContent = '삭제'; $('btnPlaceDel').textContent = '삭제'; $('placeBox').classList.add('hidden'); $('renameBox').classList.add('hidden'); }
 $('turtleList').addEventListener('click', e => { const b = e.target.closest('button[data-pid]'); if (!b) return; store.cur.personId = b.dataset.pid; save(); resetPending(); renderAll(); });
 $('btnAddTurtle').addEventListener('click', () => {
   const names = new Set(store.people.map(p => p.name));
@@ -620,10 +626,45 @@ $('btnDelTurtle').addEventListener('click', e => {
 
 // ---------- 장소 탭 ----------
 $('placeList').addEventListener('click', e => { const b = e.target.closest('button[data-place]'); if (!b) return; store.cur.place = b.dataset.place; save(); resetPending(); renderAll(); });
-$('btnClearPlace').addEventListener('click', e => {
-  const L = curProfile(false); if (!L) return;
-  if (pending !== 'place') { pending = 'place'; e.currentTarget.textContent = '한 번 더 누르면 지워요'; return; }
-  store.profiles = store.profiles.filter(x => x !== L); save(); resetPending(); renderAll();
+let placeMode = null;   // 'rename' | 'add'
+function openPlaceBox(mode) {
+  const box = $('placeBox'), same = placeMode === mode && !box.classList.contains('hidden');
+  resetPending(); if (same) return;
+  placeMode = mode; box.classList.remove('hidden');
+  $('placeInput').value = mode === 'rename' ? store.cur.place : '';
+  $('placeInput').placeholder = mode === 'add' ? '예: 할머니 댁' : '';
+  $('btnPlaceOk').textContent = mode === 'add' ? '추가' : '저장';
+  $('placeInput').focus();
+}
+$('btnPlaceRename').addEventListener('click', () => openPlaceBox('rename'));
+$('btnPlaceAdd').addEventListener('click', () => openPlaceBox('add'));
+$('btnPlaceOk').addEventListener('click', () => {
+  const v = $('placeInput').value.trim().slice(0, 10), old = store.cur.place, list = store.placeList;
+  if (!v) { flash('장소 이름을 적어주세요.'); return; }
+  if (placeMode === 'rename') {
+    if (v !== old && list.includes(v)) { flash('같은 이름의 장소가 이미 있어요.'); return; }
+    list[list.indexOf(old)] = v;
+    for (const x of store.profiles) if (x.place === old) x.place = v;   // 모든 거북의 기록도 새 이름으로
+    store.cur.place = v;
+  } else {
+    if (list.includes(v)) { flash('같은 이름의 장소가 이미 있어요.'); return; }
+    list.push(v); store.cur.place = v;
+  }
+  save(); resetPending(); renderAll();
+});
+$('placeInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnPlaceOk').click(); });
+$('btnPlaceDel').addEventListener('click', e => {
+  const list = store.placeList, pl = store.cur.place;
+  if (list.length < 2) { flash('장소는 하나 이상 있어야 해요. 이름을 바꿔서 쓰세요.'); return; }
+  const n = store.profiles.filter(x => x.place === pl).length;
+  if (pending !== 'place') {
+    pending = 'place'; e.currentTarget.textContent = '한 번 더';
+    if (n) flash(`'${pl}'에 저장된 기준·기록 ${n}개(모든 거북)도 함께 지워져요. 지우려면 한 번 더 누르세요.`);
+    return;
+  }
+  store.placeList = list.filter(x => x !== pl);
+  store.profiles = store.profiles.filter(x => x.place !== pl);
+  store.cur.place = store.placeList[0]; save(); resetPending(); renderAll(); flash(`'${pl}'${hasBatchim(pl) ? '을' : '를'} 목록에서 지웠어요.`);
 });
 
 // ---------- 톱니바퀴: 설정 / 촬영 안내 / 백업 ----------
@@ -636,7 +677,16 @@ $('sheetSeg').addEventListener('click', e => {
 });
 for (const [id, k] of [['setSep', 'sepMax'], ['setRoll', 'rollTol'], ['setPitch', 'pitchTol'], ['setDist', 'distTol']])
   $(id).addEventListener('input', e => { S[k] = Number(e.target.value); save(); renderAll(); });
-$('setVoice').addEventListener('change', e => { S.voice = e.target.checked; save(); });
+$('setVoice').addEventListener('change', e => { S.voice = e.target.checked; save(); renderSound(); });
+const SND_ON = '<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+const SND_OFF = '<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+function renderSound() { const b = $('btnSound'); b.innerHTML = S.voice ? SND_ON : SND_OFF; b.setAttribute('aria-label', S.voice ? '소리 끄기' : '소리 켜기'); b.style.color = S.voice ? '' : 'var(--bad)'; $('setVoice').checked = S.voice; }
+$('btnSound').addEventListener('click', () => {
+  S.voice = !S.voice; save(); renderSound();
+  if (!S.voice && 'speechSynthesis' in window) speechSynthesis.cancel();
+  flash(S.voice ? '소리를 켰어요.' : '소리를 껐어요. 폰 각도 안내는 진동으로 알려요(아이폰은 진동 없이 화면으로만).');
+});
+renderSound();
 
 // ---------- 결과: 요약 / 비교 / 세부를 옆으로 넘김 ----------
 const slides = $('slides');
