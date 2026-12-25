@@ -51,14 +51,14 @@ input[type=range]{width:100%;height:44px}
 main{position:relative;overflow:hidden}
 .pane{position:absolute;inset:0;padding:6px 16px 14px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;overscroll-behavior:contain}
 .pane>h2{padding-top:4px}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding:0 4px env(safe-area-inset-bottom)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-top:1px solid var(--line);padding:0 4px env(safe-area-inset-bottom)}
 .tabs button{background:transparent;color:#9aa1a5;min-height:64px;border-radius:0;display:grid;place-items:center;align-content:center;gap:2px;font-size:15px;font-weight:600;padding:6px 0;box-shadow:none}
 .tabs button:active{background:transparent}
 .tabs button svg{width:26px;height:26px}
 .tabs button[aria-selected=true]{color:var(--black)}
 #flash{position:absolute;left:16px;right:16px;top:6px;z-index:5;background:#fbf3ea;color:#7a5326;font-size:17px;padding:14px 16px;border-radius:16px;box-shadow:var(--shadow)}
 /* 측정 탭 */
-.ctx{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ctx{display:grid;grid-template-columns:1fr;gap:10px}
 .ctx button{background:#fff;color:var(--ink);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:8px;font-size:18px;box-shadow:none}
 .ctx button small{color:var(--sub);font-size:15px;font-weight:500}
 .statcard{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;min-height:150px}
@@ -106,7 +106,6 @@ main{position:relative;overflow:hidden}
 <div class="pane" id="tab-measure">
   <div class="ctx">
     <button data-go="turtles" aria-label="거북 바꾸기"><span id="ctxWho"></span><small>바꾸기</small></button>
-    <button data-go="places" aria-label="장소 바꾸기"><span id="ctxWhere"></span><small>바꾸기</small></button>
   </div>
   <div class="card statcard" id="statCard"></div>
   <div class="camsel">
@@ -144,7 +143,6 @@ main{position:relative;overflow:hidden}
   <button data-tab="measure" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="9" r="2.4"/><path d="M12 11.4v5.2M9.5 17h5"/></svg>측정</button>
   <button data-tab="records" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><rect x="6" y="11" width="3" height="6" rx="1"/><rect x="11" y="7" width="3" height="10" rx="1"/><rect x="16" y="13" width="3" height="4" rx="1"/></svg>기록</button>
   <button data-tab="turtles" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15c0-4.4 3-7 7-7s7 2.6 7 7z"/><path d="M18 13c1.2-.2 2.2-.9 2.6-2"/><path d="M6.5 15v2.5M15.5 15v2.5"/><path d="M8.5 12.5h5"/></svg>거북s</button>
-  <button data-tab="places" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>장소</button>
 </nav>
 </section>
 
@@ -273,12 +271,12 @@ ul.tips li::before{content:"";position:absolute;left:4px;top:.7em;width:7px;heig
 @keyframes tThumb{from{transform:rotate(4deg)}to{transform:rotate(-8deg)}}
 @keyframes tSpark{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
 /* 보통: 바닷가까지 걸어가서 멈추고 땀 한 방울 */
-.tt.mid .t-pos{transform:translateX(212px);animation:tWalkMid 2.8s linear 1}
+.tt.mid .t-pos{transform:translateX(150px);animation:tWalkMid 2.4s linear 1}
 .tt.mid .m-worry,.tt.mid .sweat{display:inline}
 .tt.mid .sweat{animation:tSweat 1.6s ease-in 2.8s infinite backwards}
-.tt.mid .t-bob{animation:tBob .4s ease-in-out 7}
+.tt.mid .t-bob{animation:tBob .4s ease-in-out 6}
 .tt.mid .leg-a{animation:tLegA .4s ease-in-out 7}.tt.mid .leg-b{animation:tLegB .4s ease-in-out 7}
-@keyframes tWalkMid{from{transform:translateX(40px)}to{transform:translateX(212px)}}
+@keyframes tWalkMid{from{transform:translateX(30px)}to{transform:translateX(150px)}}
 /* 나쁨: 바다까지 엉금엉금 걸어가서 물속으로 들어가고 거품만 남음 */
 .tt.bad .t-pos{transform:translateX(268px);animation:tWalkBad 4.4s linear 1}
 .tt.bad .t-sink{transform:translateY(118px);animation:tSink 4.4s ease-in 1}
@@ -316,7 +314,7 @@ ul.tips li::before{content:"";position:absolute;left:4px;top:.7em;width:7px;heig
 <!-- 바다(뒤) -->
 <path d="M120,150 Q190,141 260,137 Q310,134 360,138 V200 H120 Z" fill="#7cc6e8"/>
 <!-- 모래 -->
-<path d="M0,152 Q120,146 200,150 Q228,156 250,200 H0 Z" fill="#f3dfae"/>
+<path d="M0,152 Q80,147 125,149 Q205,158 292,200 H0 Z" fill="#f3dfae"/>
 <path d="M30,175 q4,-3 8,0 M90,186 q4,-3 8,0 M150,172 q4,-3 8,0" stroke="#d8bd84" stroke-width="2.5" fill="none"/>
 <!-- 거북이 (원점 = 발 아래 가운데, 오른쪽을 봄) -->
 <g transform="translate(0,160)"><g class="t-pos"><g class="t-sink"><g class="t-bob">
@@ -349,9 +347,9 @@ ul.tips li::before{content:"";position:absolute;left:4px;top:.7em;width:7px;heig
 </g></g></g></g>
 <!-- 바다(앞): 거북이가 들어가면 아래쪽을 가림 -->
 <!-- 물가: 모래 위로 얇게 밀려왔다 빠지는 물 -->
-<path class="swash" d="M138,152 Q160,148 182,150 Q200,152 214,155 Q196,157 176,155 Q156,154 138,152Z" fill="#9fd6ef" opacity=".75"/>
-<path class="wave" d="M156,151 Q178,148 200,149.5 Q214,144 240,150 T290,150 T340,150 T390,150 V210 H250 Q228,156 204,151.5 Q182,152.5 156,151Z" fill="#5fb2dc" opacity=".93"/>
-<path class="wave" d="M168,150.5 Q186,148.5 200,149.5 Q214,144 240,150 T290,150 T340,150 T390,150" stroke="#fff" stroke-width="2.5" fill="none" opacity=".75"/>
+<path class="swash" d="M92,150 Q112,147.5 134,149 Q160,151.5 186,156 Q160,157 134,153.5 Q112,151.5 92,150Z" fill="#9fd6ef" opacity=".75"/>
+<path class="wave" d="M112,149.5 Q140,147 170,148.5 Q200,144 230,149 T290,149 T350,149 T410,149 V210 H292 Q205,158 125,149.5 Q118,149.5 112,149.5Z" fill="#5fb2dc" opacity=".93"/>
+<path class="wave" d="M124,149 Q146,147 170,148.5 Q200,144 230,149 T290,149 T350,149 T410,149" stroke="#fff" stroke-width="2.5" fill="none" opacity=".75"/>
 <ellipse class="ripple" cx="332" cy="152" rx="22" ry="5" fill="none" stroke="#fff" stroke-width="2.5" style="transform-origin:center"/>
 <circle class="bub" cx="330" cy="148" r="4" fill="none" stroke="#fff" stroke-width="2"/>
 <circle class="bub" cx="340" cy="148" r="3" fill="none" stroke="#fff" stroke-width="2"/>
@@ -428,7 +426,7 @@ normalize();
 let saveFailed = false;
 const save = () => {
   try { localStorage.setItem(KEY, JSON.stringify(store)); saveFailed = false; return true; }
-  catch (e) { console.warn('저장 실패', e); saveFailed = true; flash('저장 공간이 부족해서 마지막 기록을 저장하지 못했어요. 톱니바퀴 → 백업에서 백업한 뒤 쓰지 않는 거북이나 장소 기록을 지워주세요.'); return false; }
+  catch (e) { console.warn('저장 실패', e); saveFailed = true; flash('저장 공간이 부족해서 마지막 기록을 저장하지 못했어요. 톱니바퀴 → 백업에서 백업한 뒤 쓰지 않는 거북이 기록을 지워주세요.'); return false; }
 };
 let persistAsked = false;
 function askPersist() { if (persistAsked) return; persistAsked = true; try { navigator.storage?.persist?.(); } catch (e) {} }
@@ -447,7 +445,7 @@ function profileOf(pid, place, create) {
   return L || null;
 }
 const curProfile = create => profileOf(store.cur.personId, store.cur.place, create);
-const pname = L => `${person(L.personId)?.name || '거북'} · ${L.place}`;
+const pname = L => `${person(L.personId)?.name || '거북'}`;
 const ready = L => !!(L && L.natural && L.ideal);
 
 // ---------- 음성 ----------
@@ -547,14 +545,14 @@ const scoreCol = s => s >= 80 ? 'var(--acc)' : s >= 50 ? 'var(--warn)' : 'var(--
 function renderAll() {
   const P = person(store.cur.personId), place = store.cur.place, L = curProfile(false);
   // 측정 탭
-  $('ctxWho').textContent = P.name; $('ctxWhere').textContent = place;
+  $('ctxWho').textContent = P.name;
   const hist = L?.history || [], last = hist[hist.length - 1];
   if (!ready(L)) {
-    $('statCard').innerHTML = `<p class="sub">${esc(P.name)} · ${esc(place)}</p>
+    $('statCard').innerHTML = `<p class="sub">${esc(P.name)}</p>
       <h3>${L?.natural ? '바른 자세만 찍으면 돼요' : '기준 촬영이 필요해요'}</h3>
-      <p class="sub">① 평소 자세 ② 내가 할 수 있는 가장 바른 자세를 한 번씩 찍어두면, 그 사이에서 매번 점수를 매겨요. 장소마다 따로 찍어요.</p>`;
+      <p class="sub">① 평소 자세 ② 내가 할 수 있는 가장 바른 자세를 한 번씩 찍어두면, 그 사이에서 매번 점수를 매겨요.</p>`;
   } else if (!last) {
-    $('statCard').innerHTML = `<p class="sub">${esc(P.name)} · ${esc(place)}</p><h3>기준 촬영 완료</h3><p class="sub">이제 알림이 올 때마다 지금 자세를 확인하세요. 자연 자세가 0점, 바른 자세가 100점이에요.</p>`;
+    $('statCard').innerHTML = `<p class="sub">${esc(P.name)}</p><h3>기준 촬영 완료</h3><p class="sub">이제 알림이 올 때마다 지금 자세를 확인하세요. 자연 자세가 0점, 바른 자세가 100점이에요.</p>`;
   } else {
     const s = last.score;
     $('statCard').innerHTML = `<p class="sub">최근 점수 · ${fmtDate(last.t)}</p>
@@ -574,7 +572,7 @@ function renderAll() {
   $('turtleList').innerHTML = store.people.map(p => {
     const mine = store.profiles.filter(x => x.personId === p.id);
     const nb = mine.filter(ready).length, nm = mine.reduce((a, x) => a + (x.history || []).length, 0);
-    return `<button class="pick ${p.id === P.id ? 'on' : ''}" data-pid="${esc(p.id)}"><b>${esc(p.name)}</b><small>기준 ${nb}곳 · 측정 ${nm}회</small></button>`;
+    return `<button class="pick ${p.id === P.id ? 'on' : ''}" data-pid="${esc(p.id)}"><b>${esc(p.name)}</b><small>${ready(profileOf(p.id, store.cur.place, false)) ? '✓ 기준' : '기준 없음'} · 측정 ${nm}회</small></button>`;
   }).join('');
   // 장소 탭
   $('placeNote').textContent = `${P.name}의 장소를 골라요. 장소마다 기준을 따로 찍어요.`;
@@ -593,9 +591,9 @@ function renderAll() {
 }
 const renderHome = renderAll;
 function renderRecords(P, place, L) {
-  $('recTitle').textContent = `${P.name} · ${place}`;
+  $('recTitle').textContent = P.name;
   const hist = (L?.history || []).filter(h => !isNaN(h.score));
-  if (!hist.length) { $('recCard').innerHTML = `<div style="flex:1;display:grid;place-items:center;text-align:center"><p class="sub">${ready(L) ? '아직 측정 기록이 없어요.<br>측정 탭에서 지금 자세를 확인해보세요.' : '이 장소의 기준 사진이 아직 없어요.<br>측정 탭에서 기준부터 찍어주세요.'}</p></div>`; return; }
+  if (!hist.length) { $('recCard').innerHTML = `<div style="flex:1;display:grid;place-items:center;text-align:center"><p class="sub">${ready(L) ? '아직 측정 기록이 없어요.<br>측정 탭에서 지금 자세를 확인해보세요.' : '기준 사진이 아직 없어요.<br>측정 탭에서 기준부터 찍어주세요.'}</p></div>`; return; }
   const recent = hist.slice(-10), sc = hist.map(h => h.score), last7 = sc.slice(-7);
   const avg = last7.reduce((a, b) => a + b, 0) / last7.length;
   $('recCard').innerHTML = `<div class="stats"><div><b>${Math.round(avg)}</b><span class="sub">최근 평균</span></div><div><b>${Math.round(Math.max(...sc))}</b><span class="sub">최고</span></div><div><b>${hist.length}</b><span class="sub">측정 횟수</span></div></div>
@@ -623,7 +621,7 @@ $('btnAddTurtle').addEventListener('click', () => {
   let k = 1; while (names.has('거북' + korNum(k))) k++;
   const p = { id: 'P' + Date.now().toString(36), name: '거북' + korNum(k) };
   store.people.push(p); store.cur.personId = p.id; save(); resetPending(); renderAll();
-  flash(`${p.name} 추가! 장소를 고르고 측정 탭에서 기준을 찍어주세요.`);
+  flash(`${p.name} 추가! 측정 탭에서 기준을 찍어주세요.`);
 });
 $('btnRename').addEventListener('click', () => { const box = $('renameBox'); box.classList.toggle('hidden'); $('renameInput').value = person(store.cur.personId).name; if (!box.classList.contains('hidden')) $('renameInput').focus(); });
 $('btnRenameOk').addEventListener('click', () => { const v = $('renameInput').value.trim().slice(0, 12); if (v) { person(store.cur.personId).name = v; save(); } resetPending(); renderAll(); });
@@ -851,6 +849,9 @@ function loop() {
   if (sess.capturing) { captureFrame(a, !bad, now); return; }
 
   if (bad) { sess.okSince = 0; sess.samples = []; $('msg').textContent = bad.fix; say(bad.fix); return; }
+  // 귀를 흰 +(바른 자세 때 귀 자리)에 맞추도록 앞/뒤 안내
+  const eg = earGuide(a, now);
+  if (eg) { sess.okSince = 0; sess.samples = []; $('msg').textContent = eg; say(eg); return; }
   // 정지 확인
   sess.samples.push({ t: now, neck: a.neck, x: a.ear.nx, y: a.ear.ny });
   sess.samples = sess.samples.filter(s => now - s.t < 600);
@@ -915,7 +916,7 @@ function finishCapture(m) {
   if (mode === 'natural') {
     L.natural = m; L.cam = sess.helper ? 'helper' : 'self'; L.side = m.side; L.headN = m.headN; L.grav = gravSeen && grav ? [...grav] : null; save(); askPersist();
     prepBg(L);   // 새 기준 사진의 배경선으로 교체
-    say('자연 자세를 저장했어요.', true);
+    say('촬영 완료. 자연 자세를 저장했어요.', true);
     sess.mode = 'ideal'; sess.okSince = 0; sess.samples = []; setModeText();
     $('msg').textContent = '촬영 완료! 이제 바른 자세를 만들어 주세요';
     sess.done = true;
@@ -923,7 +924,7 @@ function finishCapture(m) {
     return;
   }
   if (mode === 'ideal') {
-    L.ideal = m; save(); say('바른 자세 기준을 저장했어요.', true);
+    L.ideal = m; save(); say('촬영 완료. 바른 자세 기준을 저장했어요.', true);
     stopCam(); showResult(L, null); return;
   }
   const sc = scoreOf(L, m);
@@ -931,7 +932,7 @@ function finishCapture(m) {
   L.history.push({ t: m.t, score: sc.score, neck: m.neck, trunk: m.trunk, headFwd: m.headFwd, pts: m.pts, headLen: m.headLen, bg: m.bg });
   if (L.history.length > 300) L.history = L.history.slice(-300);
   save();
-  say(`${Math.round(sc.score)}점입니다. ${sc.score >= 80 ? '바른 자세를 잘 유지하고 있어요.' : sc.score >= 50 ? '조금만 더 신경 써 볼까요.' : '자연 자세 쪽에 가까워요. 턱을 당기고 어깨를 펴 보세요.'}`, true);
+  say(`촬영 완료. ${Math.round(sc.score)}점입니다. ${sc.score >= 80 ? '바른 자세를 잘 유지하고 있어요.' : sc.score >= 50 ? '조금만 더 신경 써 볼까요.' : '자연 자세 쪽에 가까워요. 턱을 당기고 어깨를 펴 보세요.'}`, true);
   stopCam(); showResult(L, m, sc);
 }
 
@@ -1043,6 +1044,7 @@ function bgCompare(a) {
   return { shift, match: best.s, ok: shift <= BG_OK_SHIFT && best.s >= BG_OK_MATCH };
 }
 function bgChip(b) {
+  return '';   // 배경선(주변 스케치)은 쓰지 않아요 (사용자 요청)
   if (!b) return '';
   if (b.flat) return `<span class="soft">배경선 부족 · 배경 맞춤 생략</span>`;
   if (b.aspect) return `<span class="soft">화면 방향이 기준 사진과 달라요 · 폰을 기준 때처럼 세워주세요</span>`;
@@ -1064,7 +1066,6 @@ function drawPlus(ctx, x, y, r, color, lw) {
   ctx.restore();
 }
 function drawGhost(W, H) {
-  if (bgRef?.L === sess.L && !sess.bg?.aspect) octx.drawImage(bgRef.ghost, 0, 0, W, H);
   const L = sess.L, ref = L.ideal || L.natural; if (!ref?.raw) return;
   const P = k => ({ x: ref.raw[k].x * W, y: ref.raw[k].y * H });
   drawStick(octx, { ear: P('ear'), sh: P('sh'), hip: ref.trunk != null ? P('hip') : null }, 'rgba(255,255,255,.45)', W, H, [10, 10], Math.max(3, W / 300));
@@ -1078,6 +1079,19 @@ function drawLive(a) {
   drawStick(octx, { ear: a.ear, sh: a.sh, hip: a.hipOk ? a.hip : null }, a.visOk ? '#2fd08f' : '#e0782f', W, ov.height, null, lw);
   // 지금 찾은 귀 위치: 색 + (흰 + 와 겹치면 기준과 같은 자리)
   drawPlus(octx, a.ear.x, a.ear.y, Math.max(12, W / 32), a.visOk ? '#2fd08f' : '#e0782f', Math.max(3, W / 260));
+}
+// 지금 귀가 흰 +보다 얼굴 쪽(앞)에 있으면 뒤로, 뒤에 있으면 앞으로 가라고 안내해요.
+// 측정(check) 때만 써요. 10초 안에 못 맞추면 그대로 찍어요(폰 위치가 바뀐 날을 위해).
+function earGuide(a, now) {
+  const ref = sess.mode === 'check' && sess.L.ideal?.raw?.ear;
+  if (!ref) return null;
+  const W = ov.width, dx = (a.ear.x - ref.x * W) * a.f;
+  const tol = Math.max(0.03 * W, 0.6 * a.headLen);
+  if (Math.abs(dx) <= tol) { sess.earSince = 0; return null; }
+  if (!sess.earSince) sess.earSince = now;
+  if (now - sess.earSince > 10000) return null;
+  if (sess.helper) return '찍는 분이 흰 십자에 귀가 오도록 폰을 옆으로 옮겨 주세요.';
+  return dx > 0 ? '머리를 조금 뒤로 옮겨 주세요. 귀를 흰 십자에 맞춰요.' : '머리를 조금 앞으로 옮겨 주세요. 귀를 흰 십자에 맞춰요.';
 }
 function renderChecks(cs) {
   // 배경 맞춤은 참고용 표시: 각도 점수는 거리·위치에 강해서 촬영을 막지는 않음
@@ -1152,7 +1166,6 @@ function showResult(L, m, sc) {
   showTurtle(m && !isNaN(sc.score) ? sc.score : null);
   const rec = m || L.ideal, tilted = rec.roll != null && rec.roll > 3;
   $('resMetrics').innerHTML = `<div class="mgrid">${rows}</div>
-    ${m?.bg && !m.bg.ok ? `<p style="color:var(--warn)">배경이 기준 사진보다 화면의 ${Math.round(m.bg.shift * 100)}%만큼 어긋난 채 찍혔어요(일치율 ${Math.round(m.bg.match * 100)}%). 점수는 각도로 계산해서 영향이 적지만, 사진 겹쳐 보기는 덜 정확해요. 다음엔 흰 배경선을 문틀·벽 모서리에 맞춰보세요.</p>` : ''}
     ${tilted ? `<p style="color:var(--warn)">폰이 옆으로 ${rec.roll.toFixed(1)}° 기울어진 채 찍혀서 건강 기준과의 비교는 그만큼 부정확해요. 내 기준 대비 점수는 영향이 없어요.</p>` : ''}
     <details><summary>지표 설명 · 건강 기준 출처</summary>
     ${m ? `<p class="sub" style="margin-bottom:8px">측정 흔들림: 목 각도 ±${m.neckSpread.toFixed(1)}° (연속 촬영 프레임 간 편차)</p>` : ''}
