@@ -96,6 +96,11 @@ main{position:relative;overflow:hidden}
 
 <main>
 <div id="flash" class="hidden" role="status"></div>
+<div id="doneToast" class="hidden" role="status">📸 촬영 완료</div>
+<style>
+#doneToast{position:fixed;left:50%;top:42%;white-space:nowrap;transform:translate(-50%,-50%);z-index:60;background:rgba(26,26,26,.9);color:#fff;font-size:26px;font-weight:700;padding:20px 32px;border-radius:20px;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:doneIn .25s ease-out}
+@keyframes doneIn{from{opacity:0;transform:translate(-50%,-40%) scale(.9)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+</style>
 
 <!-- 측정 -->
 <div class="pane" id="tab-measure">
@@ -231,6 +236,10 @@ ul.tips li::before{content:"";position:absolute;left:4px;top:.7em;width:7px;heig
 .slides{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
 .slides::-webkit-scrollbar{display:none}
 .slide{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:0 16px 10px;display:flex;flex-direction:column;gap:12px}
+.slide>*{flex-shrink:0}
+.scorerow{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin-top:6px}
+.scorebox{display:flex;flex-direction:column}
+.scoretext{margin:0;font-size:18px;line-height:1.45;font-weight:600}
 .resfoot{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 16px calc(12px + env(safe-area-inset-bottom))}
 .score{font-size:72px;font-weight:300;line-height:1;letter-spacing:-0.04em}
 .m{background:var(--card);border-radius:18px;padding:10px 16px;display:grid;gap:0;box-shadow:var(--shadow)}
@@ -245,9 +254,9 @@ ul.tips li::before{content:"";position:absolute;left:4px;top:.7em;width:7px;heig
 #resMetrics details summary{font-size:18px;font-weight:650;min-height:48px;display:flex;align-items:center;cursor:pointer}
 /* ---------- 거북이 장면: 좋으면 육지에서 엄지척, 나쁘면 바다로 엉금엉금 ---------- */
 #turtleCard{padding:0;overflow:hidden;cursor:pointer}
-#turtleCard svg{display:block;width:100%;height:auto}
-#turtleCard p{margin:0;padding:14px 20px 18px;font-weight:600;text-align:center}
-#turtleCard .replay{display:block;text-align:center;font-size:14px;color:var(--sub);padding:0 0 14px;margin-top:-10px}
+#turtleCard svg{display:block;width:100%;height:auto;aspect-ratio:360/200;max-height:26dvh}
+#turtleCard p{display:none}
+#turtleCard .replay{display:block;text-align:center;font-size:16px;color:var(--sub);padding:8px 0 10px}
 .tt *{transform-box:fill-box}
 .tt .t-pos,.tt .t-sink,.tt .t-bob{transform-box:view-box}
 .tt .arm,.tt .sweat,.tt .spark,.tt .bub,.tt .m-smile,.tt .m-worry,.tt .ripple{display:none}
@@ -288,6 +297,8 @@ ul.tips li::before{content:"";position:absolute;left:4px;top:.7em;width:7px;heig
 @keyframes tBub{0%{opacity:0;transform:translateY(0) scale(.5)}15%{opacity:1}100%{opacity:0;transform:translateY(-40px) scale(1.1)}}
 @keyframes tRipple{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(1.6)}}
 .wave{animation:tWave 3s ease-in-out infinite alternate}
+.swash{transform-box:view-box;animation:tSwash 3s ease-in-out infinite alternate}
+@keyframes tSwash{from{transform:translateX(10px);opacity:.25}to{transform:translateX(-10px);opacity:.8}}
 @keyframes tWave{from{transform:translateX(-8px)}to{transform:translateX(8px)}}
 .mgrid{display:grid;gap:8px}
 #turtleCard{margin:0}
@@ -297,13 +308,13 @@ ul.tips li::before{content:"";position:absolute;left:4px;top:.7em;width:7px;heig
 <div class="slides" id="slides">
   <div class="slide"><div class="card" id="resTop"></div>
 <div class="card hidden" id="turtleCard" role="img" aria-label="">
-<svg class="tt" id="tt" viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg" stroke-linecap="round" stroke-linejoin="round">
+<svg class="tt" id="tt" viewBox="0 0 360 200" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg" stroke-linecap="round" stroke-linejoin="round">
 <defs><linearGradient id="tSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfeefa"/><stop offset="1" stop-color="#eef9fd"/></linearGradient></defs>
 <rect width="360" height="200" fill="url(#tSky)"/>
 <circle cx="52" cy="38" r="18" fill="#ffd97a"/>
 <path d="M250,40 q10,-10 20,0 q10,-8 18,2 q8,2 4,10 h-44 q-6,-8 2,-12z" fill="#fff" opacity=".9"/>
 <!-- 바다(뒤) -->
-<path d="M196,141 Q260,134 360,138 V200 H196 Z" fill="#7cc6e8"/>
+<path d="M120,150 Q190,141 260,137 Q310,134 360,138 V200 H120 Z" fill="#7cc6e8"/>
 <!-- 모래 -->
 <path d="M0,152 Q120,146 200,150 Q228,156 250,200 H0 Z" fill="#f3dfae"/>
 <path d="M30,175 q4,-3 8,0 M90,186 q4,-3 8,0 M150,172 q4,-3 8,0" stroke="#d8bd84" stroke-width="2.5" fill="none"/>
@@ -337,8 +348,10 @@ ul.tips li::before{content:"";position:absolute;left:4px;top:.7em;width:7px;heig
   <path class="sweat" d="M52,-74 q-5,7 0,9 q5,-2 0,-9z" fill="#8fd3f5" stroke="#4a3b33" stroke-width="1.5"/>
 </g></g></g></g>
 <!-- 바다(앞): 거북이가 들어가면 아래쪽을 가림 -->
-<path class="wave" d="M190,150 Q215,143 240,150 T290,150 T340,150 T390,150 V210 H190 Z" fill="#5fb2dc" opacity=".93"/>
-<path class="wave" d="M200,150 Q215,143 240,150 T290,150 T340,150 T390,150" stroke="#fff" stroke-width="2.5" fill="none" opacity=".7"/>
+<!-- 물가: 모래 위로 얇게 밀려왔다 빠지는 물 -->
+<path class="swash" d="M138,152 Q160,148 182,150 Q200,152 214,155 Q196,157 176,155 Q156,154 138,152Z" fill="#9fd6ef" opacity=".75"/>
+<path class="wave" d="M156,151 Q178,148 200,149.5 Q214,144 240,150 T290,150 T340,150 T390,150 V210 H250 Q228,156 204,151.5 Q182,152.5 156,151Z" fill="#5fb2dc" opacity=".93"/>
+<path class="wave" d="M168,150.5 Q186,148.5 200,149.5 Q214,144 240,150 T290,150 T340,150 T390,150" stroke="#fff" stroke-width="2.5" fill="none" opacity=".75"/>
 <ellipse class="ripple" cx="332" cy="152" rx="22" ry="5" fill="none" stroke="#fff" stroke-width="2.5" style="transform-origin:center"/>
 <circle class="bub" cx="330" cy="148" r="4" fill="none" stroke="#fff" stroke-width="2"/>
 <circle class="bub" cx="340" cy="148" r="3" fill="none" stroke="#fff" stroke-width="2"/>
@@ -864,6 +877,7 @@ function captureFrame(a, ok, now) {
     sess.okSince = 0; say('움직임이 있어서 다시 찍을게요.', true); $('msg').textContent = '다시 촬영할게요'; return;
   }
   beep(1320, 160);
+  showDone();
   const neckArr = good.map(g => g.neck), shArr = good.filter(g => g.trunk != null).map(g => g.trunk);
   const m = {
     neck: median(neckArr), neckSpread: std(neckArr),
@@ -888,6 +902,14 @@ function snapshot() {
   } catch (e) { return null; }
 }
 
+// 사진이 다 찍히면 화면 가운데 "촬영 완료"를 잠깐 띄워요 (소리를 꺼도 보이게)
+let doneTimer = 0;
+function showDone() {
+  const t = $('doneToast'); if (!t) return;
+  t.classList.remove('hidden'); void t.offsetWidth;
+  try { navigator.vibrate?.(60); } catch (e) {}
+  clearTimeout(doneTimer); doneTimer = setTimeout(() => t.classList.add('hidden'), 1600);
+}
 function finishCapture(m) {
   const L = sess.L, mode = sess.mode;
   if (mode === 'natural') {
@@ -895,7 +917,7 @@ function finishCapture(m) {
     prepBg(L);   // 새 기준 사진의 배경선으로 교체
     say('자연 자세를 저장했어요.', true);
     sess.mode = 'ideal'; sess.okSince = 0; sess.samples = []; setModeText();
-    $('msg').textContent = '저장 완료! 이제 바른 자세를 만들어 주세요';
+    $('msg').textContent = '촬영 완료! 이제 바른 자세를 만들어 주세요';
     sess.done = true;
     setTimeout(() => { if (!sess) return; sess.done = false; say(voiceOf('ideal', sess.helper), true); }, 2200);
     return;
@@ -1032,17 +1054,30 @@ function updateBg(a, now) {
   try { sess.bg = bgCompare(a); } catch (e) { sess.bg = null; }
 }
 
+// 귀 위치 + 표시: 어두운 테두리를 둘러 밝은 배경에서도 보이게
+function drawPlus(ctx, x, y, r, color, lw) {
+  ctx.save(); ctx.lineCap = 'round'; ctx.setLineDash([]);
+  for (const [c, w] of [['rgba(0,0,0,.55)', lw + 3], [color, lw]]) {
+    ctx.strokeStyle = c; ctx.lineWidth = w;
+    ctx.beginPath(); ctx.moveTo(x - r, y); ctx.lineTo(x + r, y); ctx.moveTo(x, y - r); ctx.lineTo(x, y + r); ctx.stroke();
+  }
+  ctx.restore();
+}
 function drawGhost(W, H) {
   if (bgRef?.L === sess.L && !sess.bg?.aspect) octx.drawImage(bgRef.ghost, 0, 0, W, H);
   const L = sess.L, ref = L.ideal || L.natural; if (!ref?.raw) return;
   const P = k => ({ x: ref.raw[k].x * W, y: ref.raw[k].y * H });
   drawStick(octx, { ear: P('ear'), sh: P('sh'), hip: ref.trunk != null ? P('hip') : null }, 'rgba(255,255,255,.45)', W, H, [10, 10], Math.max(3, W / 300));
+  // 기준 때 귀가 있던 자리: 흰 + (여기에 귀를 맞춰요)
+  const e = P('ear'); drawPlus(octx, e.x, e.y, Math.max(18, W / 22), '#fff', Math.max(4, W / 200));
 }
 function drawLive(a) {
   const W = ov.width, lw = Math.max(3, W / 250);
   octx.save(); octx.strokeStyle = 'rgba(31,157,107,.8)'; octx.setLineDash([6, 8]); octx.lineWidth = 2;
   octx.beginPath(); octx.moveTo(a.sh.x, 0); octx.lineTo(a.sh.x, ov.height); octx.stroke(); octx.restore();
   drawStick(octx, { ear: a.ear, sh: a.sh, hip: a.hipOk ? a.hip : null }, a.visOk ? '#2fd08f' : '#e0782f', W, ov.height, null, lw);
+  // 지금 찾은 귀 위치: 색 + (흰 + 와 겹치면 기준과 같은 자리)
+  drawPlus(octx, a.ear.x, a.ear.y, Math.max(12, W / 32), a.visOk ? '#2fd08f' : '#e0782f', Math.max(3, W / 260));
 }
 function renderChecks(cs) {
   // 배경 맞춤은 참고용 표시: 각도 점수는 거리·위치에 강해서 촬영을 막지는 않음
@@ -1102,9 +1137,12 @@ function showResult(L, m, sc) {
   } else {
     const s = sc.score, col = s >= 80 ? 'var(--acc)' : s >= 50 ? 'var(--warn)' : 'var(--bad)';
     const prev = (L.history || []).slice(-2, -1)[0];
+    // 설명은 점수 오른쪽 빈 곳에 둬요 (거북이 장면 아래에 두면 잘려서 옮김)
+    const desc = isNaN(s) ? '비교할 수 있는 지표가 없어요. 기준을 다시 찍어주세요.'
+      : TURTLE_TEXT[turtleOf(s)] + (s >= 100 ? ' 바른 자세 기준도 넘었어요! 기준을 한 단계 올려 다시 찍어보세요.' : '');
     $('resTop').innerHTML = `<div class="sub">${esc(pname(L))} · ${fmtDate(m.t)}</div>
-      <div class="row" style="align-items:flex-end;gap:14px"><div class="score" style="color:${col}">${isNaN(s) ? '–' : Math.round(s)}</div><div style="padding-bottom:8px">/ 100점<br><span class="sub">${prev ? `지난번 ${Math.round(prev.score)}점` : '첫 측정'}</span></div></div>
-      <p style="margin:.6em 0 0">${isNaN(s) ? '비교할 수 있는 지표가 없어요. 기준을 다시 찍어주세요.' : s >= 100 ? '바른 자세 기준을 넘었어요! 기준을 한 단계 올려 다시 찍어보세요.' : s >= 80 ? '평소 자세가 바른 자세에 거의 도달했어요.' : s >= 50 ? '절반 넘게 왔어요. 턱 당기기와 어깨 펴기를 조금 더 신경 써 보세요.' : '처음 자연 자세에 가까워요. 다음 알림까지 바른 자세를 의식해 보세요.'}</p>`;
+      <div class="scorerow"><div class="scorebox"><div class="score" style="color:${col}">${isNaN(s) ? '–' : Math.round(s)}</div><div>/ 100점</div><span class="sub">${prev ? `지난번 ${Math.round(prev.score)}점` : '첫 측정'}</span></div>
+      <p class="scoretext">${desc}</p></div>`;
   }
   const rows = METRICS.map(M => {
     const p = sc?.parts.find(x => x.k === M.k);
@@ -1129,16 +1167,18 @@ $('btnHome').addEventListener('click', () => { renderAll(); show('home'); });
 
 // ---------- 거북이 장면: 80점 이상 육지에서 엄지척 / 50~79점 바닷가까지 / 50점 미만 바다로 ----------
 let turtleState = null;
+const TURTLE_TEXT = {
+  good: '엄지척! 자세가 좋아서 거북이가 육지에서 응원하고 있어요.',
+  mid: '거북이가 바닷가까지 갔어요. 턱을 당기고 어깨를 펴면 돌아올 거예요.',
+  bad: '자세가 무너져서 거북이가 바다로 엉금엉금 떠나버렸어요. 다음엔 꼭 붙잡아요.',
+};
+const turtleOf = score => score >= 80 ? 'good' : score >= 50 ? 'mid' : 'bad';
 function showTurtle(score) {
   const card = $('turtleCard');
   card.classList.toggle('hidden', score == null);
   if (score == null) return;
-  turtleState = score >= 80 ? 'good' : score >= 50 ? 'mid' : 'bad';
-  const text = {
-    good: '엄지척! 자세가 좋아서 거북이가 육지에서 응원하고 있어요',
-    mid: '거북이가 바닷가까지 갔어요. 턱을 당기고 어깨를 펴면 돌아올 거예요',
-    bad: '자세가 무너져서 거북이가 바다로 엉금엉금 떠나버렸어요. 다음엔 꼭 붙잡아요',
-  }[turtleState];
+  turtleState = turtleOf(score);
+  const text = TURTLE_TEXT[turtleState];
   $('turtleText').textContent = text; card.setAttribute('aria-label', text);
   playTurtle();
 }
