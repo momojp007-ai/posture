@@ -849,7 +849,7 @@ function loop() {
   if (sess.capturing) { captureFrame(a, !bad, now); return; }
 
   if (bad) { sess.okSince = 0; sess.samples = []; $('msg').textContent = bad.fix; say(bad.fix); return; }
-  // 귀를 흰 +(바른 자세 때 귀 자리)에 맞추도록 앞/뒤 안내
+  // 귀를 흰 귀 모양(바른 자세 때 귀 자리)에 맞추도록 앞/뒤 안내
   const eg = earGuide(a, now);
   if (eg) { sess.okSince = 0; sess.samples = []; $('msg').textContent = eg; say(eg); return; }
   // 정지 확인
@@ -1065,22 +1065,37 @@ function drawPlus(ctx, x, y, r, color, lw) {
   }
   ctx.restore();
 }
+// 귀 모양 안내선 (ear-guide.svg의 귀 윤곽). 그림은 얼굴이 왼쪽을 볼 때의 귀예요.
+const EAR_PATH = new Path2D('M66 128 C52 70 78 20 122 20 C168 20 190 62 182 112 C175 152 150 176 140 210 C131 242 118 278 90 278 C66 278 60 252 66 218 C68 200 84 184 84 166 C84 150 70 144 66 128 Z');
+const EAR_BOX = { cx: 124, cy: 149, h: 258 };
+// (x, y)에 귀 높이 h픽셀로 그려요. f=+1(얼굴이 오른쪽)이면 좌우를 뒤집어요.
+function drawEar(ctx, x, y, h, f) {
+  const k = h / EAR_BOX.h;
+  ctx.save(); ctx.setLineDash([]); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.translate(x, y); ctx.scale(f > 0 ? -k : k, k); ctx.translate(-EAR_BOX.cx, -EAR_BOX.cy);
+  const lw = Math.max(3, h / 40);
+  for (const [c, w] of [['rgba(0,0,0,.55)', lw + 4], ['#fff', lw]]) {
+    ctx.strokeStyle = c; ctx.lineWidth = w / k; ctx.stroke(EAR_PATH);
+  }
+  ctx.restore();
+}
 function drawGhost(W, H) {
   const L = sess.L, ref = L.ideal || L.natural; if (!ref?.raw) return;
   const P = k => ({ x: ref.raw[k].x * W, y: ref.raw[k].y * H });
   drawStick(octx, { ear: P('ear'), sh: P('sh'), hip: ref.trunk != null ? P('hip') : null }, 'rgba(255,255,255,.45)', W, H, [10, 10], Math.max(3, W / 300));
-  // 기준 때 귀가 있던 자리: 흰 + (여기에 귀를 맞춰요)
-  const e = P('ear'); drawPlus(octx, e.x, e.y, Math.max(18, W / 22), '#fff', Math.max(4, W / 200));
+  // 기준 때 귀가 있던 자리: 흰 귀 모양 (이 안에 귀를 맞춰요). 크기는 기준 때 머리 크기에 맞춰요.
+  const e = P('ear'), earH = ref.headN ? Math.max(40, 0.55 * ref.headN * H) : Math.max(40, H / 9);
+  drawEar(octx, e.x, e.y, earH, ref.f || 1);
 }
 function drawLive(a) {
   const W = ov.width, lw = Math.max(3, W / 250);
   octx.save(); octx.strokeStyle = 'rgba(31,157,107,.8)'; octx.setLineDash([6, 8]); octx.lineWidth = 2;
   octx.beginPath(); octx.moveTo(a.sh.x, 0); octx.lineTo(a.sh.x, ov.height); octx.stroke(); octx.restore();
   drawStick(octx, { ear: a.ear, sh: a.sh, hip: a.hipOk ? a.hip : null }, a.visOk ? '#2fd08f' : '#e0782f', W, ov.height, null, lw);
-  // 지금 찾은 귀 위치: 색 + (흰 + 와 겹치면 기준과 같은 자리)
+  // 지금 찾은 귀 위치: 색 + (흰 귀 모양 안에 들어가면 기준과 같은 자리)
   drawPlus(octx, a.ear.x, a.ear.y, Math.max(12, W / 32), a.visOk ? '#2fd08f' : '#e0782f', Math.max(3, W / 260));
 }
-// 지금 귀가 흰 +보다 얼굴 쪽(앞)에 있으면 뒤로, 뒤에 있으면 앞으로 가라고 안내해요.
+// 지금 귀가 흰 귀 모양보다 얼굴 쪽(앞)에 있으면 뒤로, 뒤에 있으면 앞으로 가라고 안내해요.
 // 측정(check) 때만 써요. 10초 안에 못 맞추면 그대로 찍어요(폰 위치가 바뀐 날을 위해).
 function earGuide(a, now) {
   const ref = sess.mode === 'check' && sess.L.ideal?.raw?.ear;
@@ -1090,8 +1105,8 @@ function earGuide(a, now) {
   if (Math.abs(dx) <= tol) { sess.earSince = 0; return null; }
   if (!sess.earSince) sess.earSince = now;
   if (now - sess.earSince > 10000) return null;
-  if (sess.helper) return '찍는 분이 흰 십자에 귀가 오도록 폰을 옆으로 옮겨 주세요.';
-  return dx > 0 ? '머리를 조금 뒤로 옮겨 주세요. 귀를 흰 십자에 맞춰요.' : '머리를 조금 앞으로 옮겨 주세요. 귀를 흰 십자에 맞춰요.';
+  if (sess.helper) return '찍는 분이 흰 귀 모양 안에 귀가 오도록 폰을 옆으로 옮겨 주세요.';
+  return dx > 0 ? '머리를 조금 뒤로 옮겨 주세요. 귀를 흰 귀 모양 안에 맞춰요.' : '머리를 조금 앞으로 옮겨 주세요. 귀를 흰 귀 모양 안에 맞춰요.';
 }
 function renderChecks(cs) {
   // 배경 맞춤은 참고용 표시: 각도 점수는 거리·위치에 강해서 촬영을 막지는 않음
