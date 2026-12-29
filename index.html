@@ -56,8 +56,11 @@ main{position:relative;overflow:hidden}
 .tabs button:active{background:transparent}
 .tabs button svg{width:26px;height:26px}
 .tabs button[aria-selected=true]{color:var(--black)}
-#flash{position:absolute;left:16px;right:16px;top:6px;z-index:5;background:#fbf3ea;color:#7a5326;font-size:17px;padding:14px 16px;border-radius:16px;box-shadow:var(--shadow)}
+#flash{position:absolute;left:16px;right:16px;top:6px;z-index:5;background:#fbf3ea;color:#7a5326;font-size:18px;padding:14px 16px;border-radius:16px;box-shadow:var(--shadow)}
 /* 측정 탭 */
+.cobar{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 14px;border-radius:14px;background:var(--acc-soft);color:var(--acc-ink);font-size:18px;font-weight:600;line-height:1.35;text-align:center}
+.cobar img{height:26px;max-width:84px;object-fit:contain;flex-shrink:0}
+.cobar span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .ctx{display:grid;grid-template-columns:1fr;gap:10px}
 .ctx button{background:#fff;color:var(--ink);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:8px;font-size:18px;box-shadow:none}
 .ctx button small{color:var(--sub);font-size:15px;font-weight:500}
@@ -104,13 +107,14 @@ main{position:relative;overflow:hidden}
 
 <!-- 측정 -->
 <div class="pane" id="tab-measure">
+  <div class="cobar hidden" id="coBar"></div>
   <div class="ctx">
     <button data-go="turtles" aria-label="거북 바꾸기"><span id="ctxWho"></span><small>바꾸기</small></button>
   </div>
   <div class="card statcard" id="statCard"></div>
   <div class="camsel">
-    <div class="seg" role="tablist" id="camSeg"><button data-cam="self">혼자 찍기</button><button data-cam="helper">찍어주기</button></div>
-    <p class="sub" id="camNote"></p>
+    <div class="seg" role="tablist" id="camSeg"><button role="tab" data-cam="self">거치대로 찍기</button><button role="tab" data-cam="helper">폰 들고 찍기</button></div>
+    <div class="seg" role="tablist" id="sideSeg" aria-label="찍을 옆모습"><button role="tab" data-side="L">왼쪽 옆모습</button><button role="tab" data-side="R">오른쪽 옆모습</button></div>
   </div>
   <div class="acts" id="acts"></div>
 </div>
@@ -123,7 +127,7 @@ main{position:relative;overflow:hidden}
 
 <!-- 거북s: 거북가족 -->
 <div class="pane hidden" id="tab-turtles">
-  <div><h2>거북가족</h2><p class="sub">가족·친구도 각자 기준과 기록을 따로 가져요. 누가 찍어줘도 돼요.</p></div>
+  <div><h2>거북가족</h2><p class="sub">가족·친구도 각자 기준과 기록을 따로 가져요. </p></div>
   <div class="listwrap"><div class="grid2" id="turtleList"></div></div>
   <div class="rowbtns"><button id="btnRename">이름 바꾸기</button><button class="ghost" id="btnDelTurtle">삭제</button></div>
   <div class="hidden" id="renameBox" style="display:grid;grid-template-columns:1fr auto;gap:8px"><input type="text" id="renameInput" maxlength="12" aria-label="새 이름"><button id="btnRenameOk">저장</button></div>
@@ -140,9 +144,9 @@ main{position:relative;overflow:hidden}
 </main>
 
 <nav class="tabs" role="tablist">
-  <button data-tab="measure" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="9" r="2.4"/><path d="M12 11.4v5.2M9.5 17h5"/></svg>측정</button>
-  <button data-tab="records" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><rect x="6" y="11" width="3" height="6" rx="1"/><rect x="11" y="7" width="3" height="10" rx="1"/><rect x="16" y="13" width="3" height="4" rx="1"/></svg>기록</button>
-  <button data-tab="turtles" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15c0-4.4 3-7 7-7s7 2.6 7 7z"/><path d="M18 13c1.2-.2 2.2-.9 2.6-2"/><path d="M6.5 15v2.5M15.5 15v2.5"/><path d="M8.5 12.5h5"/></svg>거북s</button>
+  <button role="tab" data-tab="measure" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="9" r="2.4"/><path d="M12 11.4v5.2M9.5 17h5"/></svg>측정</button>
+  <button role="tab" data-tab="records" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><rect x="6" y="11" width="3" height="6" rx="1"/><rect x="11" y="7" width="3" height="10" rx="1"/><rect x="16" y="13" width="3" height="4" rx="1"/></svg>기록</button>
+  <button role="tab" data-tab="turtles" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15c0-4.4 3-7 7-7s7 2.6 7 7z"/><path d="M18 13c1.2-.2 2.2-.9 2.6-2"/><path d="M6.5 15v2.5M15.5 15v2.5"/><path d="M8.5 12.5h5"/></svg>거북s</button>
 </nav>
 </section>
 
@@ -153,6 +157,10 @@ main{position:relative;overflow:hidden}
 .sheethead{display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 12px 8px 20px}
 .sheethead h2{flex:1}
 #sheetSeg{margin:0 16px 10px}
+.spane{overflow-y:auto;padding:4px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+label.set{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px;font-size:18px}
+label.set input[type=range]{grid-column:1/-1}
+label.set b{color:var(--acc-ink)}
 #sheetSeg button{padding-left:4px;padding-right:4px;white-space:nowrap}
 #fbPop{position:fixed;inset:0;z-index:40;background:rgba(20,24,26,.55);display:grid;place-items:center;padding:max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom))}
 #fbPop .box{width:100%;max-width:536px;height:100%;max-height:760px;background:var(--bg);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(0,0,0,.3);animation:fbUp .22s ease-out}
@@ -162,18 +170,16 @@ main{position:relative;overflow:hidden}
 #fbPop a{color:var(--sub);font-size:18px;text-align:center;padding:12px}
 @keyframes fbUp{from{transform:translateY(24px);opacity:0}}
 @media (prefers-reduced-motion:reduce){#fbPop .box{animation:none}}
-.spane{overflow-y:auto;padding:4px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
-label.set{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px;font-size:18px}
-label.set input[type=range]{grid-column:1/-1}
-label.set b{color:var(--acc-ink)}
 .toggle{display:flex!important;align-items:center;justify-content:space-between;min-height:52px}
 .toggle input{width:28px;height:28px}
 ul.tips{margin:0;padding:0;list-style:none;display:grid;gap:12px}
 ul.tips li{position:relative;padding-left:22px}
+ul.tips li.ear{display:flex;gap:12px;align-items:center}
+ul.tips li.ear svg{width:34px;flex:none;fill:none;stroke:var(--acc);stroke-width:14;stroke-linejoin:round}
 ul.tips li::before{content:"";position:absolute;left:4px;top:.7em;width:7px;height:7px;border-radius:50%;background:var(--acc)}
 </style>
 <div class="sheethead"><h2>설정과 안내</h2><button class="iconbtn" id="btnSheetClose" aria-label="닫기"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-<div class="seg" id="sheetSeg"><button data-sp="set" aria-selected="true">설정</button><button data-sp="guide" aria-selected="false">촬영 안내</button><button data-sp="backup" aria-selected="false">백업</button><button data-sp="feedback" aria-haspopup="dialog" aria-selected="false">건의하기</button></div>
+<div class="seg" role="tablist" id="sheetSeg"><button role="tab" data-sp="set" aria-selected="true">설정</button><button role="tab" data-sp="guide" aria-selected="false">촬영 안내</button><button role="tab" data-sp="backup" aria-selected="false">백업</button><button role="tab" data-sp="feedback" aria-haspopup="dialog" aria-selected="false">건의하기</button></div>
 <div class="spane" id="sp-set">
   <div class="card" style="display:grid;gap:10px">
     <label class="set toggle">소리 안내 (음성·삐 소리) <input type="checkbox" id="setVoice"></label>
@@ -182,19 +188,22 @@ ul.tips li::before{content:"";position:absolute;left:4px;top:.7em;width:7px;heig
     <label class="set">폰 앞뒤 기울기 허용 오차 <b id="vPitch"></b><input type="range" id="setPitch" min="3" max="20" step="1"></label>
     <label class="set">거리 허용 오차 <b id="vDist"></b><input type="range" id="setDist" min="0.05" max="0.3" step="0.01"></label>
   </div>
-  <p class="sub">3시간 알림은 웹에서는 안정적으로 보낼 수 없어서, 지금은 폰의 반복 알람으로 대신해주세요.</p>
+  <p class="sub">이 앱은 먼저 울리지 않아요. 알림이 필요하면 휴대폰 시계 앱에서 알람음을 끄고 진동만 켜서 쓰세요.</p>
 </div>
 <div class="spane hidden" id="sp-guide">
-  <div class="card"><h3 style="margin-bottom:10px">혼자 찍기</h3><ul class="tips">
-    <li>폰은 매번 같은 물건에 기대 세우고, <b>폰 아랫면이 닿는 자리에 테이프로 선</b>을 그어두세요.</li>
-    <li>화면의 <b>하늘색 배경선</b>(문틀·벽 모서리)을 실제 배경에 맞추면 매번 같은 구도로 찍혀요.</li>
+  <div class="card"><h3 style="margin-bottom:10px">거치대로 찍기</h3><ul class="tips">
+    <li>거치대는 <b>늘 같은 자리, 같은 높이와 각도</b>로 두세요. 카메라가 귀 높이쯤이면 좋아요. 거치대가 없으면 같은 물건에 기대 세워요.</li>
+    <li class="ear"><svg viewBox="40 8 156 282" aria-hidden="true"><path d="M66 128 C52 70 78 20 122 20 C168 20 190 62 182 112 C175 152 150 176 140 210 C131 242 118 278 90 278 C66 278 60 252 66 218 C68 200 84 184 84 166 C84 150 70 144 66 128 Z"/></svg><span>화면의 <b>귀 모양</b>이 내 귀에 겹치면 귀를 제대로 찾은 거예요. 멀리 떨어져 있으면 머리카락을 넘기고 다시 찍어주세요.</span></li>
     <li>폰 각도가 다르면 삐 소리가 나요. 빨라지는 쪽으로 움직이다가 "딩" 하면 맞은 거예요.</li>
-    <li>의자를 돌려 <b>항상 같은 쪽 옆모습</b>을 보여주고, 촬영 중엔 정면 한 지점을 보세요.</li>
+    <li>의자를 돌려 <b>항상 같은 쪽 옆모습</b>을 보여주고, 촬영 중엔 <b>폰을 보지 말고</b> 정면 한 지점을 보세요. 얼굴이 돌아가면 찍히지 않아요.</li>
   </ul></div>
-  <div class="card"><h3 style="margin-bottom:10px">찍어주기</h3><ul class="tips">
-    <li>찍는 사람은 <b>뒤 카메라</b>로, 폰을 세로로 들고 머리부터 골반까지 옆모습을 비춰요.</li>
-    <li>찍히는 사람 <b>옆 1.5~2m</b>, 어깨 높이에서 폰을 똑바로 세워 들어주세요.</li>
-    <li>화면 안내와 소리를 따라 각도·거리를 맞추면 자동으로 찍혀요.</li>
+  <div class="card"><h3 style="margin-bottom:10px">폰 들고 찍기</h3><ul class="tips">
+    <li>폰을 <b>세로로</b> 들고 머리부터 어깨까지 옆모습을 비춰요.</li>
+    <li><b>폰을 보지 말고 정면</b>을 보면서 음성을 들어주세요. 얼굴이 폰 쪽으로 돌아가면 찍히지 않아요.</li>
+    <li><b>어깨에서 귀 높이</b>로, 폰을 똑바로 세워 들어주세요.</li>
+    <li>귀와 어깨만 보이면 돼요. 손이 조금 흔들려도 <b>맞는 순간만 모아</b> 자동으로 찍혀요.</li>
+    <li>팔이 짧거나 힘들면 폰을 컵이나 책에 기대고 <b>거치대로 찍기</b>를 쓰세요. 점수도 더 정확해요.</li>
+    <li>거치대로 찍을 때와 <b>기준과 기록이 따로</b>예요. 처음 한 번은 기준도 이 방식으로 찍어주세요.</li>
   </ul></div>
   <p class="sub">손은 무릎 위에 두고, 귀와 어깨가 머리카락이나 옷에 가리지 않게 해주세요.</p>
 </div>
@@ -241,17 +250,17 @@ ul.tips li::before{content:"";position:absolute;left:4px;top:.7em;width:7px;heig
 <!-- ===== 결과: 요약 / 비교 / 세부를 옆으로 넘김 ===== -->
 <section id="result" class="hidden">
 <style>
-#result{position:fixed;inset:0;z-index:25;background:var(--bg);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;max-width:560px;margin:0 auto}
+#result{position:fixed;inset:0;z-index:25;background:var(--bg);display:flex;flex-direction:column;max-width:560px;margin:0 auto}
 .reshead{display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 12px 8px 20px}
 .reshead h2{flex:1;font-size:20px}
-#resSeg{margin:0 16px 10px}
-.slides{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+#resSeg{margin:0 16px 10px;flex-shrink:0}
+.slides{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
 .slides::-webkit-scrollbar{display:none}
 .slide{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:0 16px 10px;display:flex;flex-direction:column;gap:12px}
 .slide>*{flex-shrink:0}
 .scorerow{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin-top:6px}
 .scorebox{display:flex;flex-direction:column}
-.scoretext{margin:0;font-size:18px;line-height:1.45;font-weight:600}
+.scoretext{word-break:keep-all;margin:0;font-size:18px;line-height:1.45;font-weight:600}
 .resfoot{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 16px calc(12px + env(safe-area-inset-bottom))}
 .score{font-size:72px;font-weight:300;line-height:1;letter-spacing:-0.04em}
 .m{background:var(--card);border-radius:18px;padding:10px 16px;display:grid;gap:0;box-shadow:var(--shadow)}
@@ -263,11 +272,15 @@ ul.tips li::before{content:"";position:absolute;left:4px;top:.7em;width:7px;heig
 #cmp{width:min(100%,calc(100dvh - 400px));min-width:220px;aspect-ratio:1;display:block;border-radius:18px;background:var(--card);box-shadow:var(--shadow)}
 .legend{display:flex;gap:14px;justify-content:center;font-size:16px;flex-wrap:wrap}
 .legend i{display:inline-block;width:16px;height:5px;border-radius:3px;margin-right:6px;vertical-align:middle}
+#resMetrics details .sub{overflow-wrap:break-word;word-break:keep-all}
+#resMetrics details a{display:inline-block;padding:10px 0;color:var(--acc-ink);font-weight:600}
 #resMetrics details summary{font-size:18px;font-weight:650;min-height:48px;display:flex;align-items:center;cursor:pointer}
 /* ---------- 거북이 장면: 좋으면 육지에서 엄지척, 나쁘면 바다로 엉금엉금 ---------- */
 #turtleCard{padding:0;overflow:hidden;cursor:pointer}
 #turtleCard svg{display:block;width:100%;height:auto;aspect-ratio:360/200;max-height:26dvh}
 #turtleCard p{display:none}
+#saveWarn:not(.hidden)~.slides .replay{display:none!important}
+#saveWarn:not(.hidden)~.slides #turtleCard svg{max-height:22dvh}
 #turtleCard .replay{display:block;text-align:center;font-size:16px;color:var(--sub);padding:8px 0 10px}
 .tt *{transform-box:fill-box}
 .tt .t-pos,.tt .t-sink,.tt .t-bob{transform-box:view-box}
@@ -316,7 +329,8 @@ ul.tips li::before{content:"";position:absolute;left:4px;top:.7em;width:7px;heig
 #turtleCard{margin:0}
 </style>
 <div class="reshead"><h2 id="resTitle">결과</h2><button class="iconbtn" id="btnResClose" aria-label="닫기"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-<div class="seg" id="resSeg"><button data-i="0" aria-selected="true">요약</button><button data-i="1" aria-selected="false">비교</button><button data-i="2" aria-selected="false">세부</button></div>
+<div id="saveWarn" class="hidden" style="margin:0 16px 10px;padding:8px 8px 8px 14px;border-radius:14px;background:#fdecea;color:#8f2f2a;display:flex;align-items:center;gap:10px;flex-shrink:0"><b style="flex:1;font-size:18px">저장 안 됨 · 공간 부족</b><button id="btnResave" style="flex:0 0 auto;width:auto">다시 저장</button></div>
+<div class="seg" role="tablist" id="resSeg"><button role="tab" data-i="0" aria-selected="true">요약</button><button role="tab" data-i="1" aria-selected="false">비교</button><button role="tab" data-i="2" aria-selected="false">세부</button></div>
 <div class="slides" id="slides">
   <div class="slide"><div class="card" id="resTop"></div>
 <div class="card hidden" id="turtleCard" role="img" aria-label="">
@@ -426,6 +440,15 @@ try {
   const m = migrate(s);
   if (m) store = { ...store, ...m, settings: { ...store.settings, ...m.settings } };
 } catch (e) {}
+// 찍는 방식마다 기준·기록을 따로 둠: 'self' 거치대로 찍기, 'helper' 폰 들고 찍기 (둘 다 셀카 카메라)
+const SIDE_NAME = { L: '왼쪽', R: '오른쪽' };   // 찍는 옆모습마다도 기준·기록을 따로 둠
+const MODE_NAME = { self: '거치대로 찍기', helper: '폰 들고 찍기' };
+const camOf = x => x.mode || (x.cam === 'helper' ? 'helper' : 'self');   // 예전 기록은 기준을 찍은 방식으로 봄
+// 고른 쪽에 기준이 없고 반대쪽에만 있으면 그쪽을 골라 줌 (처음 열 때, 사람·방식을 바꿀 때)
+function pickSide() {
+  const c = store.cur, mine = store.profiles.filter(x => x.personId === c.personId && x.place === c.place && x.mode === c.camMode && x.natural);
+  if (!c.side || (mine.length && !mine.some(x => x.side === c.side))) c.side = mine[0]?.side || c.side || 'L';
+}
 function normalize() {
   store.people = store.people || []; store.profiles = store.profiles || []; store.places = store.places || []; store.cur = store.cur || {};
   if (!store.people.length) store.people.push({ id: 'P1', name: '거북일' });
@@ -435,6 +458,9 @@ function normalize() {
   if (!store.placeList.length) store.placeList = [...PLACE_PRESETS];
   if (!store.placeList.includes(store.cur.place)) store.cur.place = store.placeList[0];
   if (!store.cur.camMode) store.cur.camMode = 'self';
+  for (const x of store.profiles) x.history = (Array.isArray(x.history) ? x.history : []).filter(h => h && typeof h.score === 'number' && !isNaN(h.score)).map(h => ({ ...h, score: Math.max(0, Math.min(100, h.score)) }));   // 점수를 못 낸 기록은 버리고, 예전의 -50~150점은 0~100점으로
+  for (const x of store.profiles) { if (!x.mode) x.mode = camOf(x); if (!x.sideOk) { const f = x.natural?.face || x.natural?.f; if (x.natural && f) x.natural.face = f; x.side = f ? (f < 0 ? 'L' : 'R') : x.side || 'L'; x.sideOk = 1; } }   // 예전에 잘못 읽은 쪽을 얼굴 방향으로 바로잡음
+  pickSide();   // 나누기 전 기록에 방식 표시
 }
 normalize();
 let saveFailed = false;
@@ -453,14 +479,24 @@ const S = store.settings;
 const person = id => store.people.find(p => p.id === id);
 const allPlaces = () => store.placeList;
 const hasBatchim = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 !== 0; };
-function profileOf(pid, place, create) {
-  let L = store.profiles.find(x => x.personId === pid && x.place === place);
-  if (!L && create) { L = { id: 'F' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), personId: pid, place, history: [] }; store.profiles.push(L); }
+function profileOf(pid, place, create, mode = store.cur.camMode, side = store.cur.side) {
+  let L = store.profiles.find(x => x.personId === pid && x.place === place && camOf(x) === mode && x.side === side);
+  if (!L && create) { L = { id: 'F' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), personId: pid, place, mode, side, sideOk: 1, history: [] }; store.profiles.push(L); }
   return L || null;
 }
 const curProfile = create => profileOf(store.cur.personId, store.cur.place, create);
 const pname = L => `${person(L.personId)?.name || '거북'}`;
-const ready = L => !!(L && L.natural && L.ideal);
+// 두 기준의 차이가 너무 작으면 점수를 낼 수 없음: 한 지표라도 최소 차이를 넘어야 쓸 수 있는 기준
+const MIN_DIFF = { neck: 3, trunk: 3, headFwd: 0.15 };
+// 평소(n)보다 바른 자세(i)가 좋아진 만큼. 음수면 오히려 나빠진 것 (목은 클수록, 상체·머리 거리는 0에 가까울수록 좋음)
+const GAIN = { neck: (n, i) => i - n, trunk: (n, i) => Math.abs(n) - Math.abs(i), headFwd: (n, i) => n - i };
+const gain = (k, n, i) => n?.[k] == null || i?.[k] == null ? null : GAIN[k](n[k], i[k]);
+const counts = (k, n, i) => { const g = gain(k, n, i); return g != null && g >= MIN_DIFF[k]; };   // 점수에 쓸 수 있는 지표
+const reversed = (n, i) => ['neck', 'headFwd'].some(k => { const g = gain(k, n, i); return g != null && g <= -MIN_DIFF[k]; });   // 바른 자세가 평소보다 거북목
+const usable = (n, i) => { const ks = Object.keys(MIN_DIFF).filter(k => gain(k, n, i) != null); return !ks.length || (!reversed(n, i) && ks.some(k => counts(k, n, i))); };
+const MEASURE_V = 2;   // 재는 방법이 바뀌면 올림: 예전 방법으로 찍은 기준과는 비교할 수 없어 다시 찍게 함
+const oldBase = L => !!(L?.natural && (L.natural.v !== MEASURE_V || (L.ideal && L.ideal.v !== MEASURE_V)));
+const ready = L => !!(L && L.natural && L.ideal && !oldBase(L) && usable(L.natural, L.ideal));
 
 // ---------- 음성 ----------
 let lastSaid = '', lastSaidAt = 0;
@@ -481,6 +517,13 @@ function beep(freq = 880, ms = 120) {
 
 // ---------- 기울기 센서 ----------
 let grav = null, gravSeen = false;
+let motionOn = false;
+function startMotion() {   // 권한 창을 기다리느라 음성·카메라 허용이 막히지 않게 기다리지 않음
+  grav = null; gravSeen = false; motionOn = true;
+  const on = () => { if (motionOn) addEventListener('devicemotion', onMotion); };
+  try { if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) DeviceMotionEvent.requestPermission().then(r => { if (r === 'granted') on(); }).catch(() => {}); else on(); } catch (e) {}
+}
+function stopMotion() { motionOn = false; removeEventListener('devicemotion', onMotion); }
 function onMotion(e) {
   const a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
   const v = [a.x, a.y, a.z];
@@ -492,7 +535,8 @@ function tiltState(L) {
   if (!gravSeen || !grav || !L.grav) return null;
   const c = rp(grav), b = rp(L.grav);
   const dR = Math.abs(c.roll - b.roll), dP = Math.abs(c.pitch - b.pitch);
-  return { dR, dP, ok: dR < S.rollTol && dP < S.pitchTol, excess: Math.max(dR / S.rollTol, dP / S.pitchTol) };
+  const H = sess?.helper, rT = H ? Math.max(4, S.rollTol) : S.rollTol, pT = H ? Math.max(18, S.pitchTol) : S.pitchTol;   // 손에 들면 앞뒤 기울기는 넉넉하게
+  return { dR, dP, rT, pT, ok: dR < rT && dP < pT, excess: Math.max(dR / rT, dP / pT) };
 }
 // 주차 센서처럼: 기준에 가까울수록 삐 소리가 빨라지고, 맞으면 높은 '딩'
 let lastTick = 0, tiltWasOk = true;
@@ -521,8 +565,11 @@ const IDX = { L: { ear: 7, sh: 11, hip: 23, eye: 2 }, R: { ear: 8, sh: 12, hip: 
 function analyze(lm, W, H) {
   const P = i => ({ x: lm[i].x * W, y: lm[i].y * H, v: lm[i].visibility ?? 1, nx: lm[i].x, ny: lm[i].y });
   const visSum = s => lm[IDX[s].ear].visibility + lm[IDX[s].sh].visibility;
-  const side = visSum('L') >= visSum('R') ? 'L' : 'R';
-  const I = IDX[side];
+  // 어느 쪽 옆모습인지는 얼굴이 향한 방향으로 판단: 카메라 원본(좌우 안 뒤집힘)에서 화면 왼쪽을 보면 왼쪽 옆모습.
+  // 모델의 왼/오른 귀·어깨 신뢰도는 옆모습에서 비슷해서 순간순간 뒤바뀌므로 쪽 판단에 쓰지 않음
+  const faceX = lm[0].x - (lm[7].x + lm[8].x) / 2, side = faceX < 0 ? 'L' : 'R', other = side === 'L' ? 'R' : 'L';
+  const idx = visSum(other) - visSum(side) > 0.5 ? other : side;   // 모델이 좌우 이름을 바꿔 붙였을 때만 반대 점을 씀
+  const I = IDX[idx];
   const ear = P(I.ear), sh = P(I.sh), hip = P(I.hip), nose = P(0);
   const shL = P(11), shR = P(12);
   const headLen = Math.hypot(ear.x - nose.x, ear.y - nose.y);
@@ -531,13 +578,29 @@ function analyze(lm, W, H) {
   out.visOk = ear.v > 0.6 && sh.v > 0.6 && nose.v > 0.5;
   out.hipOk = hip.v > 0.5 && hip.ny < 0.98;
   out.sep = Math.abs(shL.x - shR.x) / Math.max(headLen, 1);      // 0에 가까울수록 정확한 측면
+  // 카메라가 내 몸의 앞쪽(-1)에 치우쳤는지 등 쪽(+1)에 치우쳤는지: 가까운 어깨가 먼 어깨보다 뒤에 보이면 카메라가 앞쪽에 있는 것
+  const far = idx === 'L' ? shR : shL;
+  const face = faceX < 0 ? -1 : 1;   // 뒤에서 보일 때도 안 뒤집히게 두 귀 가운데를 기준으로
+  out.face = face;
+  out.camDir = Math.sign((sh.x - far.x) * face) || -1;
   out.inFrame = [ear, sh, nose].every(p => p.nx > 0.03 && p.nx < 0.97 && p.ny > 0.03 && p.ny < 0.97);
+  // 자세는 양쪽 귀·어깨·골반의 '가운데'로 잼: 한쪽 점만 쓰면 몸이 폰 쪽으로 10도만 돌아가도 목 각도가 크게 달라짐
+  // 폰이 옆으로 기운 만큼은 센서 값으로 되돌림 (중력 x/y 비율은 아이폰·안드로이드에서 같음)
+  const mid = (p, q) => ({ x: (lm[p].x + lm[q].x) / 2 * W, y: (lm[p].y + lm[q].y) / 2 * H });
+  const earM = mid(7, 8), shM = mid(11, 12), hipM = mid(23, 24);
+  const r0 = gravSeen && grav && Math.abs(grav[1]) > 1 ? -Math.atan(grav[0] / grav[1]) : 0, rot = Math.abs(r0) < Math.PI / 6 ? r0 : 0;
+  const from = (p, q) => { const x = p.x - q.x, y = p.y - q.y; return { x: (x * Math.cos(rot) + y * Math.sin(rot)) * face, y: -x * Math.sin(rot) + y * Math.cos(rot) }; };
+  const e = from(earM, shM), t = from(shM, hipM);   // x: 얼굴 쪽이 +, y: 아래가 +
   // 목 각도: 어깨→귀 선과 수평선 사이 각. 90°=귀가 어깨 바로 위, 작을수록 거북목
-  out.neck = deg(Math.atan2(sh.y - ear.y, (ear.x - sh.x) * f));
+  out.neck = deg(Math.atan2(-e.y, e.x));
+  // 얼굴 방향: 고개만 폰 쪽으로 돌리거나 턱을 들면 거북목이어도 목 각도가 크게 나와서(실제 모델로 확인) 따로 봄
+  const n0 = from(nose, earM);
+  out.turn = Math.abs(lm[7].x - lm[8].x) * W / Math.max(Math.hypot(n0.x, n0.y), 1);   // 두 귀가 벌어져 보이는 정도. 정면을 보면 0.1~0.3, 30도 돌리면 0.6쯤
+  out.pitch = deg(Math.atan2(n0.y, Math.abs(n0.x)));   // 코가 귀보다 낮은 정도. +면 숙임, -면 듦
   // 머리 전방 거리: 귀가 어깨보다 앞에 있는 정도 (머리 크기 단위)
-  out.headFwd = (ear.x - sh.x) * f / Math.max(headLen, 1);
-  // 어깨 말림 각: 골반→어깨 선이 수직에서 앞으로 기운 각. 클수록 어깨·상체가 앞으로 말림
-  out.trunk = out.hipOk ? deg(Math.atan2((sh.x - hip.x) * f, hip.y - sh.y)) : null;
+  out.headFwd = e.x / Math.max(Math.hypot(nose.x - earM.x, nose.y - earM.y), 1);
+  // 상체 기울기: 골반→어깨 선이 수직에서 앞으로 기운 각. 클수록 상체가 앞으로 기움. 어깨가 말린 정도를 직접 재는 값은 아님
+  out.trunk = out.hipOk ? deg(Math.atan2(t.x, -t.y)) : null;
   return out;
 }
 
@@ -559,14 +622,15 @@ const scoreCol = s => s >= 80 ? 'var(--acc)' : s >= 50 ? 'var(--warn)' : 'var(--
 function renderAll() {
   const P = person(store.cur.personId), place = store.cur.place, L = curProfile(false);
   // 측정 탭
+  renderCompany();
   $('ctxWho').textContent = P.name;
   const hist = L?.history || [], last = hist[hist.length - 1];
   if (!ready(L)) {
-    $('statCard').innerHTML = `<p class="sub">${esc(P.name)}</p>
-      <h3>${L?.natural ? '바른 자세만 찍으면 돼요' : '기준 촬영이 필요해요'}</h3>
-      <p class="sub">① 평소 자세 ② 내가 할 수 있는 가장 바른 자세를 한 번씩 찍어두면, 그 사이에서 매번 점수를 매겨요.</p>`;
+    $('statCard').innerHTML = `<p class="sub">${esc(P.name)} · ${MODE_NAME[store.cur.camMode]} · ${SIDE_NAME[store.cur.side]}</p>
+      <h3>${oldBase(L) ? '기준을 새로 찍어주세요' : L?.ideal ? '바른 자세를 다시 찍어주세요' : L?.natural ? '바른 자세만 찍으면 돼요' : '기준 촬영이 필요해요'}</h3>
+      <p class="sub">${oldBase(L) ? '몸이 조금 돌아가도 점수가 덜 흔들리게 재는 방법을 바꿨어요. 지난 기록은 그대로 있어요. ' : L?.ideal ? (reversed(L.natural, L.ideal) ? '바른 자세가 평소보다 고개가 더 나온 채로 찍혀서 점수가 거꾸로 나와요. ' : '두 기준 자세가 거의 똑같이 찍혀서 점수를 낼 수 없어요. ') : ''}① 평소 자세 ② 내가 할 수 있는 가장 바른 자세를 한 번씩 찍어두면, 그 사이에서 매번 점수를 매겨요.</p>`;
   } else if (!last) {
-    $('statCard').innerHTML = `<p class="sub">${esc(P.name)}</p><h3>기준 촬영 완료</h3><p class="sub">이제 알림이 올 때마다 지금 자세를 확인하세요. 자연 자세가 0점, 바른 자세가 100점이에요.</p>`;
+    $('statCard').innerHTML = `<p class="sub">${esc(P.name)} · ${MODE_NAME[store.cur.camMode]} · ${SIDE_NAME[store.cur.side]}</p><h3>기준 촬영 완료</h3><p class="sub">이제 하루 한 번, 편한 시간에 지금 자세를 확인하세요. 자연 자세가 0점, 바른 자세가 100점이에요.</p>`;
   } else {
     const s = last.score;
     $('statCard').innerHTML = `<p class="sub">최근 점수 · ${fmtDate(last.t)}</p>
@@ -574,11 +638,10 @@ function renderAll() {
       <p class="sub">${s >= 80 ? '바른 자세에 거의 도달했어요' : s >= 50 ? '절반 넘게 왔어요' : '자연 자세 쪽에 가까워요'} · 측정 ${hist.length}회</p>`;
   }
   for (const b of $('camSeg').children) b.setAttribute('aria-selected', b.dataset.cam === store.cur.camMode);
-  const helper = store.cur.camMode === 'helper';
-  $('camNote').textContent = helper ? '뒤 카메라 · 다른 사람이 폰을 들고 옆모습을 찍어줘요' : '앞 카메라 · 폰을 세워두고 혼자 찍어요';
+  for (const b of $('sideSeg').children) b.setAttribute('aria-selected', b.dataset.side === store.cur.side);
   $('acts').innerHTML = ready(L)
     ? `<button class="pri" data-act="check">지금 자세 확인</button><div class="two"><button class="ghost" data-act="rebase">기준 다시 찍기</button><button class="ghost" data-act="ideal">바른 자세만 다시</button></div>`
-    : L?.natural
+    : L?.natural && !oldBase(L)
       ? `<button class="pri" data-act="ideal">바른 자세 찍기</button><button class="ghost" data-act="rebase">처음부터 다시</button>`
       : `<button class="pri" data-act="rebase">기준 촬영 시작</button>`;
   renderRecords(P, place, L);
@@ -586,7 +649,7 @@ function renderAll() {
   $('turtleList').innerHTML = store.people.map(p => {
     const mine = store.profiles.filter(x => x.personId === p.id);
     const nb = mine.filter(ready).length, nm = mine.reduce((a, x) => a + (x.history || []).length, 0);
-    return `<button class="pick ${p.id === P.id ? 'on' : ''}" data-pid="${esc(p.id)}"><b>${esc(p.name)}</b><small>${ready(profileOf(p.id, store.cur.place, false)) ? '✓ 기준' : '기준 없음'} · 측정 ${nm}회</small></button>`;
+    return `<button class="pick ${p.id === P.id ? 'on' : ''}" data-pid="${esc(p.id)}"><b>${esc(p.name)}</b><small>${mine.some(ready) ? '✓ 기준' : '기준 없음'} · 측정 ${nm}회</small></button>`;
   }).join('');
   // 장소 탭
   $('placeNote').textContent = `${P.name}의 장소를 골라요. 장소마다 기준을 따로 찍어요.`;
@@ -605,7 +668,7 @@ function renderAll() {
 }
 const renderHome = renderAll;
 function renderRecords(P, place, L) {
-  $('recTitle').textContent = P.name;
+  $('recTitle').textContent = `${P.name} · ${MODE_NAME[store.cur.camMode]} · ${SIDE_NAME[store.cur.side]}`;
   const hist = (L?.history || []).filter(h => !isNaN(h.score));
   if (!hist.length) { $('recCard').innerHTML = `<div style="flex:1;display:grid;place-items:center;text-align:center"><p class="sub">${ready(L) ? '아직 측정 기록이 없어요.<br>측정 탭에서 지금 자세를 확인해보세요.' : '기준 사진이 아직 없어요.<br>측정 탭에서 기준부터 찍어주세요.'}</p></div>`; return; }
   const recent = hist.slice(-10), sc = hist.map(h => h.score), last7 = sc.slice(-7);
@@ -616,20 +679,25 @@ function renderRecords(P, place, L) {
 }
 
 // ---------- 측정 탭 동작 ----------
-$('camSeg').addEventListener('click', e => { const b = e.target.closest('button[data-cam]'); if (!b) return; store.cur.camMode = b.dataset.cam; save(); renderAll(); });
+$('camSeg').addEventListener('click', e => { const b = e.target.closest('button[data-cam]'); if (!b) return; store.cur.camMode = b.dataset.cam; pickSide(); save(); renderAll(); });
+$('sideSeg').addEventListener('click', e => { const b = e.target.closest('button[data-side]'); if (!b) return; store.cur.side = b.dataset.side; save(); renderAll(); });
 $('acts').addEventListener('click', e => {
   const b = e.target.closest('button[data-act]'); if (!b) return;
   flash('');
   const L = curProfile(true), act = b.dataset.act;
   if (act === 'check') startSession(L, 'check');
-  if (act === 'rebase') { L.natural = L.ideal = null; L.grav = null; L.headN = null; L.side = null; save(); startSession(L, 'natural'); }
+  if (act === 'rebase') {
+    // 쓸 수 있는 기준이 있으면 사본에 찍고, 두 장을 다 찍었을 때만 바꿈 (중간에 취소해도 예전 기준이 남음)
+    if (ready(L)) startSession({ ...L, natural: null, ideal: null, grav: null, headN: null }, 'natural', L);
+    else { L.natural = L.ideal = null; L.grav = null; L.headN = null; save(); startSession(L, 'natural'); }
+  }
   if (act === 'ideal') startSession(L, 'ideal');
 });
 
 // ---------- 거북s 탭 ----------
 let pending = null;   // 한 번 더 누르면 지우는 버튼
 function resetPending() { pending = null; $('btnDelTurtle').textContent = '삭제'; $('btnPlaceDel').textContent = '삭제'; $('placeBox').classList.add('hidden'); $('renameBox').classList.add('hidden'); }
-$('turtleList').addEventListener('click', e => { const b = e.target.closest('button[data-pid]'); if (!b) return; store.cur.personId = b.dataset.pid; save(); resetPending(); renderAll(); });
+$('turtleList').addEventListener('click', e => { const b = e.target.closest('button[data-pid]'); if (!b) return; store.cur.personId = b.dataset.pid; pickSide(); save(); resetPending(); renderAll(); });
 $('btnAddTurtle').addEventListener('click', () => {
   const names = new Set(store.people.map(p => p.name));
   let k = 1; while (names.has('거북' + korNum(k))) k++;
@@ -763,72 +831,106 @@ async function importBackup(f) {
   const n = m.profiles.length, np = (m.people || []).length || 1;
   if (store.profiles.length && !confirm(`지금 폰에 있는 기록(거북 ${store.people.length}명, 기준 ${store.profiles.length}개)을 지우고, 백업(${fmtDate(d.exportedAt)} 저장, 거북 ${np}명, 기준 ${n}개)으로 바꿀까요?`)) return;
   const prev = JSON.stringify(store), prevS = { ...S };
+  if (S.company && m.settings) m.settings = { ...m.settings, company: S.company };   // 지금 폰의 회사 이용권은 백업으로 덮어쓰지 않음
   store = { ...store, ...m, settings: { ...store.settings, ...m.settings } };
   Object.assign(S, store.settings); store.settings = S; normalize();
   if (!save()) { store = JSON.parse(prev); Object.assign(S, prevS); store.settings = S; return; }
+  imgCache.clear();
   askPersist(); renderAll(); $('sheet').classList.add('hidden'); flash(`백업을 불러왔어요. 거북 ${np}명, 기준 ${n}개.`);
 }
 $('btnExport').addEventListener('click', exportBackup);
 $('btnImport').addEventListener('click', () => $('importFile').click());
 $('importFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) importBackup(f); });
 
+// ---------- 회사 코드: 기업 기념품(거치대 + 이용권) QR 주소 ?c=코드 ----------
+// settings.company = { code, since(활성화 시각), endShown, info(회사 정보 사본: 오프라인용) }
+const coEnd = c => new Date(`${c?.until}T23:59:59.999`).getTime();   // 종료일 당일까지 사용
+const coValid = c => !!(c && c.code && c.message && !isNaN(coEnd(c)));
+function renderCompany() {
+  const bar = $('coBar'), c = S.company?.info, on = coValid(c) && Date.now() <= coEnd(c);
+  bar.classList.toggle('hidden', !on);
+  if (!on) { bar.innerHTML = ''; return; }
+  bar.innerHTML = `${c.logo ? `<img src="${esc(c.logo)}" alt="${esc(c.name || '')}">` : ''}<span>${esc(c.message)}</span>`;
+  const img = bar.querySelector('img'); if (img) img.onerror = () => img.remove();
+}
+async function initCompany() {
+  const norm = x => String(x ?? '').trim().toLowerCase();
+  const asked = norm(new URLSearchParams(location.search).get('c'));
+  if (!asked && !S.company) return;   // 일반 사용자는 아무것도 하지 않음
+  let list = null;
+  try { const res = await fetch('companies.json', { cache: 'no-cache' }); if (res.ok) list = await res.json(); } catch (e) {}
+  if (Array.isArray(list)) {
+    const find = code => list.find(x => norm(x?.code) === code && coValid(x));
+    const hit = asked && find(asked);
+    if (hit && norm(S.company?.code) !== asked) S.company = { code: hit.code, since: Date.now(), endShown: false, info: hit };   // 같은 코드를 다시 찍으면 처음 활성화 날짜 유지
+    else if (S.company) S.company.info = find(norm(S.company.code)) || null;   // 문구·종료일이 바뀌면 따라감, 목록에서 빠지면 숨김
+    if (S.company) save();
+  }
+  const co = S.company, c = co?.info;
+  renderCompany();
+  if (coValid(c) && Date.now() > coEnd(c) && !co.endShown) { co.endShown = true; save(); flash(`${c.name ? c.name + ' ' : ''}이용 기간이 끝났어요. 기록은 이 폰에 그대로 남아 있어요.`); }
+}
+
 // ---------- 촬영 세션 ----------
 const MODES = {
   natural: { title: '1/2 · 평소 자연스러운 자세', hint: '의자를 돌려 옆모습이 카메라를 향하게 앉고, 평소처럼 편하게 계세요. 정면의 한 지점을 보세요.', hold: 600, voiceStart: '의자를 돌려 옆으로 앉아주세요. 평소처럼 편하게 계시면 됩니다.' },
   ideal: { title: '2/2 · 내가 할 수 있는 가장 바른 자세', hint: '같은 자리에서 턱을 당기고 어깨를 펴서 가장 바른 자세를 만드세요. 준비되면 그대로 멈추세요.', hold: 1200, voiceStart: '이제 가장 바른 자세를 만들어 주세요. 준비되면 그대로 멈춰 계세요.' },
-  check: { title: '지금 자세 확인', hint: '의자를 돌려 옆으로 앉으세요. 자세를 고치지 말고 그대로 계세요.', hold: 400, voiceStart: '의자를 돌려 옆으로 앉아주세요. 자세는 고치지 말고 그대로 계세요.' },
+  check: { title: '지금 자세 확인', hint: '의자를 돌려 옆으로 앉으세요. 자세를 고치지 말고 정면을 보세요.', hold: 400, voiceStart: '의자를 돌려 옆으로 앉아주세요. 자세는 고치지 말고 정면을 봐주세요.' },
 };
-// 찍어주기(뒤 카메라, 다른 사람이 들고 찍음)용 안내 문구
-Object.assign(MODES.natural, { hintH: '찍히는 분은 옆으로 앉아 평소처럼 편하게 계세요. 찍는 분은 폰을 세로로 들고 머리부터 골반까지 옆모습을 비춰주세요.', voiceH: '찍는 분은 옆모습 전체가 보이게 비춰주세요. 찍히는 분은 평소처럼 편하게 계세요.' });
-Object.assign(MODES.ideal, { hintH: '찍히는 분은 턱을 당기고 어깨를 펴서 가장 바른 자세를 만드세요. 찍는 분은 같은 자리에서 그대로 비춰주세요.', voiceH: '이제 가장 바른 자세를 만들어 주세요. 찍는 분은 그대로 비춰주세요.' });
-Object.assign(MODES.check, { hintH: '찍히는 분은 자세를 고치지 말고 그대로, 찍는 분은 기준 때처럼 옆모습을 비춰주세요.', voiceH: '찍는 분은 옆모습을 비춰주세요. 찍히는 분은 자세를 고치지 말고 그대로 계세요.' });
+// 폰 들고 찍기용 안내 문구 (셀카 카메라)
+Object.assign(MODES.natural, { hintH: '폰을 세로로 들고 옆모습이 머리부터 어깨까지 보이게 비춰주세요. 폰을 보지 말고 정면을 보세요.', voiceH: '폰을 들고 옆모습을 비춰주세요. 자세는 평소처럼 편하게, 눈은 정면을 봐주세요.' });
+Object.assign(MODES.ideal, { hintH: '폰은 그대로 두고, 정면을 보면서 턱을 당기고 어깨를 펴세요.', voiceH: '폰은 그대로 두고, 가장 바른 자세를 만들어 주세요.' });
+Object.assign(MODES.check, { hintH: '폰을 들고 옆모습을 비춰주세요. 폰을 보지 말고 정면을 보세요. 맞는 순간을 골라 찍어요.', voiceH: '폰을 들고 옆모습을 비춰주세요. 자세는 고치지 말고 정면을 봐주세요.' });
 const voiceOf = (mode, helper) => helper ? MODES[mode].voiceH : MODES[mode].voiceStart;
 let sess = null, stream = null, raf = 0, wake = null;
 const video = $('video'), ov = $('overlay'), octx = ov.getContext('2d');
 
-async function startSession(L, mode) {
+// 준비 중 오류: 아직 이 촬영 화면이면 카메라를 끄고 이유를 남김 (이미 취소했으면 아무것도 안 함)
+function camError(alive, text) { if (!alive()) return; stopCam(); $('checks').innerHTML = ''; $('msg').textContent = text; }
+async function startSession(L, mode, target = null) {
   // 사용자 클릭 안에서 권한 요청 (iOS)
-  try { if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) DeviceMotionEvent.requestPermission().then(r => { if (r === 'granted') addEventListener('devicemotion', onMotion); }).catch(() => {}); else addEventListener('devicemotion', onMotion); } catch (e) {}
+  startMotion();
   if (S.voice && 'speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); speechSynthesis.speak(u); }
   beep(1, 1);
-  show('cam'); flash('');
-  const me = sess = { L, mode, helper: store.cur.camMode === 'helper', okSince: 0, samples: [], capturing: false, cap: [], t0: 0, done: false, bg: null, bgAt: 0 };
+  show('cam'); flash(''); $('camInfo').textContent = ''; $('checks').innerHTML = ''; $('prog').style.width = '0';
+  const me = sess = { L, target, mode, helper: store.cur.camMode === 'helper', okSince: 0, samples: [], capturing: false, cap: [], t0: 0, done: false };
   const alive = () => sess === me;   // 준비 중에 취소·화면 이탈하면 이후 단계를 모두 멈춤
   setModeText();
-  prepBg(L);
   $('msg').textContent = '카메라와 모델을 준비하고 있어요…';
   try {
     if (!stream) {
-      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: me.helper ? 'environment' : 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: me.helper ? 960 : 720 } }, audio: false });
       if (!alive()) { s.getTracks().forEach(t => t.stop()); return; }   // 기다리는 사이 취소됐으면 바로 끔
       stream = s;
       for (const t of s.getVideoTracks()) t.addEventListener('ended', () => abortCam('카메라 연결이 끊겼어요. 다른 앱이 카메라를 쓰고 있지 않은지 확인하고 다시 시도해주세요.'));
     }
+    if (me.helper) try { const tr = stream.getVideoTracks()[0], z = tr.getCapabilities?.().zoom; if (z) await tr.applyConstraints({ advanced: [{ zoom: z.min }] }); } catch (e) {}   // 팔이 짧아도 들어오게 가장 넓게
+    if (!alive()) return;
     video.srcObject = stream; await video.play();
-  } catch (e) { if (alive()) $('msg').textContent = '카메라를 열 수 없어요. https 주소에서 열었는지, 카메라 권한을 허용했는지 확인해주세요.'; return; }
-  try { await loadModel(); } catch (e) { if (alive()) $('msg').textContent = '자세 인식 모델을 불러오지 못했어요. 인터넷 연결을 확인해주세요.'; console.error(e); return; }
+  } catch (e) { camError(alive, '카메라를 열 수 없어요. 카메라 권한을 허용했는지, 다른 앱이 쓰고 있지 않은지 확인해주세요.'); return; }
+  try { await loadModel(); } catch (e) { console.error(e); camError(alive, '자세 인식 모델을 불러오지 못했어요. 인터넷 연결을 확인해주세요.'); return; }
   if (!alive()) return;
   try { wake = await navigator.wakeLock?.request('screen'); } catch (e) {}
   if (!alive()) { try { wake?.release(); } catch (e) {} wake = null; return; }
   say(voiceOf(mode, me.helper), true);
-  setTimeout(() => { if (sess && !gravSeen) $('camInfo').textContent = '기울기 센서 없음: 기울기 확인을 건너뛰어요'; }, 1500);
+  setTimeout(() => { if (sess === me && !gravSeen) $('camInfo').textContent = '기울기 센서 없음: 기울기 확인을 건너뛰어요'; }, 1500);
   cancelAnimationFrame(raf); loop();
 }
 function setModeText() { const M = MODES[sess.mode]; $('camTitle').textContent = `${pname(sess.L)} · ${M.title}`; $('camHint').textContent = sess.helper ? M.hintH : M.hint; }
 
 function stopCam() {
-  cancelAnimationFrame(raf); sess = null;
+  cancelAnimationFrame(raf); sess = null; stopMotion();
   if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
   try { video.pause(); video.srcObject = null; } catch (e) {}
   try { wake?.release(); } catch (e) {} wake = null;
   if ('speechSynthesis' in window) speechSynthesis.cancel();
 }
-$('btnCancel').addEventListener('click', () => { stopCam(); renderHome(); show('home'); });
+$('btnCancel').addEventListener('click', () => { const kept = sess?.target; stopCam(); renderHome(); show('home'); if (kept) flash('기준 촬영을 취소했어요. 이전 기준은 그대로예요.'); });
 // 화면을 벗어나거나(홈 버튼, 전화, 다른 앱) 카메라가 끊기면 카메라와 분석을 확실히 끔 (짐소리 P0 수명주기)
 function abortCam(reason) {
-  const camOpen = !$('cam').classList.contains('hidden');
+  const kept = sess?.target, camOpen = !$('cam').classList.contains('hidden');
   stopCam();
-  if (camOpen) { renderHome(); show('home'); flash(reason); }
+  if (camOpen) { renderHome(); show('home'); flash(reason + (kept ? ' 이전 기준은 그대로예요.' : '')); }
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) abortCam('화면을 벗어나서 카메라를 껐어요. 돌아오셨으면 다시 측정해주세요.'); });
 addEventListener('pagehide', () => stopCam());
@@ -838,14 +940,27 @@ function evaluate(a) {
   const add = (key, label, ok, fix) => checks.push({ key, label, ok, fix });
   add('vis', '귀·어깨 보임', a.visOk, '귀와 어깨가 잘 보이게 해주세요. 머리카락이나 옷이 가리지 않게요.');
   add('frame', '화면 안', a.inFrame, H ? '머리부터 어깨까지 화면 안에 들어오게 비춰주세요.' : '머리와 어깨가 화면 안에 들어오게 위치를 맞춰주세요.');
-  const sideMatch = !L.side || L.side === a.side;
-  add('side', '정확한 측면', a.sep < S.sepMax && sideMatch,
-    !sideMatch ? `${H ? '찍히는 분이 ' : ''}반대쪽으로 앉으셨어요. ${L.side === 'L' ? '왼쪽' : '오른쪽'} 어깨가 카메라를 향하게 돌아앉아 주세요.` : H ? '찍는 분이 옆으로 조금 이동해서 정확히 옆모습이 보이게 해주세요.' : '의자를 조금 더 돌려서 정확히 옆모습이 보이게 해주세요.');
+  // 실제 모델은 정확한 옆모습에서도 가려진 어깨를 앞쪽으로 0.8~1.4만큼 치우쳐 짐작함. 각도는 가운데 점으로 재서 몸이 20도쯤 돌아가도 거의 같음
+  const sepOk = a.sep < S.sepMax + (H ? 0.7 : 0.4), now = performance.now();
+  // 기준을 찍은 뒤에는 '기준 때와 같은 방향을 보는지'만 비교 (화면 좌우가 뒤집히는 폰에서도 맞음)
+  const want = L.natural?.face || (L.side === 'L' ? -1 : 1);
+  let same = !L.side || a.face === want;
+  if (!same && sess.mode === 'natural' && sess.wrongSince && now - sess.wrongSince > 6000) sess.trust = true;   // 처음 기준 때 6초 넘게 다르게 읽히면 사용자가 고른 쪽을 믿음
+  if (sess.trust && sess.mode === 'natural') same = true;
+  if (same || !sepOk) sess.wrongSince = 0; else if (!sess.wrongSince) sess.wrongSince = now;
+  const wrong = !!sess.wrongSince && now - sess.wrongSince > 1000;   // 잠깐 잘못 읽은 것은 반대쪽이라고 말하지 않음
+  const sideMatch = same, seen = L.side === 'L' ? 'R' : 'L';
+  add('side', '정확한 측면', sepOk && sideMatch,
+    sepOk && !wrong ? '좋아요. 그대로 계세요.' : wrong ? H ? `${SIDE_NAME[seen]} 옆모습이 보여요. 폰을 ${SIDE_NAME[L.side]}으로 옮겨 들어주세요.` : `${SIDE_NAME[seen]} 옆모습이 보여요. ${SIDE_NAME[L.side]} 어깨가 폰을 향하게 돌아앉아 주세요.` : H ? (a.camDir < 0 ? '폰이 얼굴 앞쪽에 있어요. 등 쪽으로 조금 옮겨주세요.' : '폰이 등 쪽에 있어요. 얼굴 앞쪽으로 조금 옮겨주세요.')
+      : (a.camDir < 0 ? '몸 앞쪽이 보여요. 의자를 폰 반대쪽으로 조금 더 돌려주세요.' : '등이 보여요. 의자를 폰 쪽으로 조금 돌려주세요.'));
+  // 정면 보기: 기준(평소 자세) 때 얼굴 기울기와 비교
+  const p0 = L.natural?.pitch ?? 5, turned = a.turn > (H ? 0.5 : 0.42), up = a.pitch < p0 - 15, down = a.pitch > p0 + 25;
+  add('front', '정면 보기', !turned && !up && !down, turned ? '얼굴이 폰 쪽을 향해 있어요. 정면을 봐주세요. 정면인데도 안 되면 ' + (H ? '폰을 등 쪽으로 조금 옮겨주세요.' : '의자를 폰 반대쪽으로 조금 돌려주세요.') : up ? '턱이 들렸어요. 눈높이의 정면을 봐주세요.' : '고개를 숙이고 있어요. 눈높이의 정면을 봐주세요.');
   if (L.headN) {
     const r = a.headN / L.headN;
-    add('dist', '거리', Math.abs(r - 1) < S.distTol, H ? (r > 1 ? '찍는 분이 한 걸음 뒤로 물러나 주세요.' : '찍는 분이 한 걸음 가까이 와주세요.') : r > 1 ? '카메라에서 조금 멀어져 주세요.' : '카메라에 조금 가까이 와주세요.');
+    add('dist', '거리', Math.abs(r - 1) < (H ? Math.max(0.4, S.distTol) : S.distTol), H ? (r > 1 ? '폰을 조금 더 멀리 들어주세요.' : '폰을 조금 더 가까이 들어주세요.') : r > 1 ? '카메라에서 조금 멀어져 주세요.' : '카메라에 조금 가까이 와주세요.');
   } else {
-    add('dist', '거리', a.headN > 0.035 && a.headN < 0.2, H ? (a.headN >= 0.2 ? '찍는 분이 한 걸음 뒤로 물러나 주세요.' : '찍는 분이 한 걸음 가까이 와주세요.') : a.headN >= 0.2 ? '카메라에서 조금 멀어져 주세요.' : '카메라에 조금 가까이 와주세요.');
+    add('dist', '거리', a.headN > 0.035 && a.headN < (H ? 0.3 : 0.2), H ? (a.headN >= 0.3 ? '폰을 조금 더 멀리 들어주세요.' : '폰을 조금 더 가까이 들어주세요.') : a.headN >= 0.2 ? '카메라에서 조금 멀어져 주세요.' : '카메라에 조금 가까이 와주세요.');
   }
   return checks;
 }
@@ -858,12 +973,11 @@ function loop() {
   const now = performance.now();
   // 폰 각도를 먼저 맞춤 (사람이 앉기 전에도 동작)
   const t = tiltState(sess.L);
-  tiltSound(t, now);
-  if (t && !t.ok && !sess.capturing) {
+  if (!sess.helper) tiltSound(t, now);
+  if (t && !t.ok && !sess.capturing && !sess.helper) {
     octx.clearRect(0, 0, W, H); drawGhost(W, H);
-    updateBg(null, now);
-    $('checks').innerHTML = `<span class="${t.dR < S.rollTol ? 'ok' : 'no'}">좌우 기울기 차이 ${t.dR.toFixed(1)}° / ${S.rollTol}°</span><span class="${t.dP < S.pitchTol ? 'ok' : 'no'}">앞뒤 기울기 차이 ${t.dP.toFixed(1)}° / ${S.pitchTol}°</span>${bgChip(sess.bg)}`;
-    $('msg').textContent = sess.helper ? '폰을 기준 때와 같은 각도로 똑바로 들어주세요. 삐 소리가 빨라지는 쪽으로 천천히 기울여 보세요' : t.dR >= S.rollTol ? '폰이 옆으로 기울었어요. 폰 아랫면이 책상에 평평하게 닿게 세워주세요' : '폰을 기대는 각도를 천천히 바꿔보세요. 삐 소리가 빨라지면 맞아가는 거예요';
+    $('checks').innerHTML = `<span class="${t.dR < S.rollTol ? 'ok' : 'no'}">좌우 기울기 차이 ${t.dR.toFixed(1)}° / ${S.rollTol}°</span><span class="${t.dP < S.pitchTol ? 'ok' : 'no'}">앞뒤 기울기 차이 ${t.dP.toFixed(1)}° / ${S.pitchTol}°</span>`;
+    $('msg').textContent = t.dR >= S.rollTol ? '폰이 옆으로 기울었어요. 폰 아랫면이 책상에 평평하게 닿게 세워주세요' : '폰을 기대는 각도를 천천히 바꿔보세요. 삐 소리가 빨라지면 맞아가는 거예요';
     say('폰 각도를 맞춰주세요. 소리가 빨라지는 쪽으로 천천히 움직이세요.');
     sess.okSince = 0; sess.samples = []; return;
   }
@@ -871,21 +985,25 @@ function loop() {
   octx.clearRect(0, 0, W, H);
   drawGhost(W, H);
   const lm = res.landmarks && res.landmarks[0];
-  if (!lm) { updateBg(null, now); renderChecks([]); $('msg').textContent = '사람이 보이지 않아요'; say(sess.helper ? '찍히는 분의 상체가 화면에 보이게 비춰주세요.' : '카메라에 상체가 보이게 앉아주세요.'); sess.okSince = 0; return; }
+  if (!lm) { renderChecks([]); $('msg').textContent = '사람이 보이지 않아요'; say(sess.helper ? '상체가 화면에 보이게 비춰주세요.' : '카메라에 상체가 보이게 앉아주세요.'); sess.okSince = 0; return; }
   const a = analyze(lm, W, H);
-  if (!sess.capturing) updateBg(a, now);
   drawLive(a);
   const checks = evaluate(a);
-  if (t) checks.unshift({ label: `폰 각도 OK`, ok: true });
+  if (t) checks.unshift({ label: t.ok ? '폰 각도 OK' : '폰 각도', ok: t.ok, fix: t.dR >= t.rT ? '폰이 옆으로 기울었어요. 똑바로 세워 들어주세요.' : '폰이 앞이나 뒤로 많이 기울었어요. 조금 더 세워 들어주세요.' });
   renderChecks(checks);
   const bad = checks.find(c => !c.ok);
 
+  if (sess.helper) { collectHand(a, bad, now); return; }
   if (sess.capturing) { captureFrame(a, !bad, now); return; }
 
   if (bad) { sess.okSince = 0; sess.samples = []; $('msg').textContent = bad.fix; say(bad.fix); return; }
-  // 귀를 흰 +(바른 자세 때 귀 자리)에 맞추도록 앞/뒤 안내
-  const eg = earGuide(a, now);
+  const eg = seatGuide(a, now);
   if (eg) { sess.okSince = 0; sess.samples = []; $('msg').textContent = eg; say(eg); return; }
+  if (sess.mode === 'ideal') {   // 안내를 듣고 자세를 바꿀 시간을 줌 (말하는 도중에 찍히지 않게)
+    if (!sess.prep) sess.prep = now;
+    const left = Math.ceil((IDEAL_PREP - (now - sess.prep)) / 1000);
+    if (left > 0) { sess.okSince = 0; sess.samples = []; $('msg').textContent = `턱을 당기고 어깨를 펴 주세요. ${left}초 뒤에 찍어요`; return; }
+  }
   // 정지 확인
   sess.samples.push({ t: now, neck: a.neck, x: a.ear.nx, y: a.ear.ny });
   sess.samples = sess.samples.filter(s => now - s.t < 600);
@@ -895,6 +1013,32 @@ function loop() {
   if (now - sess.okSince >= MODES[sess.mode].hold) {
     sess.capturing = true; sess.cap = []; sess.t0 = now; beep(880); say('촬영합니다. 움직이지 마세요.', true);
   }
+}
+
+// 폰 들고 찍기: 손은 계속 흔들리므로 멈춰 있으라고 하지 않고, 조건이 맞는 순간의 화면만 모아 중앙값을 씀
+const HAND_N = 24, HAND_MS = 1500, IDEAL_PREP = 6000;
+function collectHand(a, bad, now) {
+  if (!sess.t0) sess.t0 = now;
+  if (sess.mode === 'ideal') {   // 안내를 듣고 자세를 바꿀 시간을 충분히 줌
+    const left = Math.ceil((IDEAL_PREP - (now - sess.t0)) / 1000);
+    if (left > 0) { sess.cap = []; $('msg').textContent = `턱을 당기고 어깨를 펴 주세요. ${left}초 뒤에 찍어요`; return; }
+  }
+  sess.cap = sess.cap.filter(x => now - x.t < 4000);
+  if (bad) {
+    if (!sess.badSince) sess.badSince = now;
+    if (now - sess.badSince > 700) { $('msg').textContent = bad.fix; say(bad.fix); }   // 잠깐 벗어난 건 말하지 않음
+  } else {
+    sess.badSince = 0; sess.cap.push({ t: now, a });
+    if (sess.cap.length === 8) sess.thumb = snapshot();
+    $('msg').textContent = '좋아요. 찍고 있어요';
+  }
+  $('prog').style.width = Math.min(100, sess.cap.length / HAND_N * 100) + '%';
+  if (bad || sess.cap.length < HAND_N || now - sess.cap[0].t < HAND_MS) return;
+  if (std(sess.cap.map(x => x.a.neck)) > 3.5) { sess.cap = sess.cap.slice(-HAND_N / 2); return; }   // 자세가 바뀌는 중이면 조금 더 모음
+  const good = sess.cap.map(x => x.a);
+  $('prog').style.width = '0'; sess.cap = []; sess.t0 = 0; sess.badSince = 0;
+  if (!sess.thumb) sess.thumb = snapshot();
+  saveShot(good);
 }
 
 const CAP_MS = 1600;
@@ -911,19 +1055,21 @@ function captureFrame(a, ok, now) {
   if (good.length < 8 || good.length / sess.cap.length < 0.6) {
     sess.okSince = 0; say('움직임이 있어서 다시 찍을게요.', true); $('msg').textContent = '다시 촬영할게요'; return;
   }
+  saveShot(good);
+}
+function saveShot(good) {
   beep(1320, 160);
   showDone();
   const neckArr = good.map(g => g.neck), shArr = good.filter(g => g.trunk != null).map(g => g.trunk);
   const m = {
-    neck: median(neckArr), neckSpread: std(neckArr),
+    v: MEASURE_V, turn: median(good.map(g => g.turn)), pitch: median(good.map(g => g.pitch)), neck: median(neckArr), neckSpread: std(neckArr),
     headFwd: median(good.map(g => g.headFwd)),
     trunk: shArr.length >= good.length * 0.6 ? median(shArr) : null,
-    side: good[0].side, f: good[0].f, headN: median(good.map(g => g.headN)),
+    side: good[0].side, f: good[0].f, face: Math.sign(good.reduce((x, g) => x + g.face, 0)) || 1, headN: median(good.map(g => g.headN)),
     pts: ['ear', 'sh', 'hip', 'nose'].reduce((o, k) => (o[k] = { x: median(good.map(g => g[k].x * g.f)), y: median(good.map(g => g[k].y)) }, o), {}),
     headLen: median(good.map(g => g.headLen)),
     raw: ['ear', 'sh', 'hip'].reduce((o, k) => (o[k] = { x: median(good.map(g => g[k].nx)), y: median(good.map(g => g[k].ny)) }, o), {}),
     thumb: sess.thumb || null, t: Date.now(), roll: gravSeen && grav ? Math.abs(rp(grav).roll) : null,
-    bg: sess.bg && !sess.bg.flat && !sess.bg.aspect ? { shift: +sess.bg.shift.toFixed(3), match: +sess.bg.match.toFixed(2), ok: sess.bg.ok } : null,
   };
   finishCapture(m);
 }
@@ -948,193 +1094,115 @@ function showDone() {
 function finishCapture(m) {
   const L = sess.L, mode = sess.mode;
   if (mode === 'natural') {
-    L.natural = m; L.cam = sess.helper ? 'helper' : 'self'; L.side = m.side; L.headN = m.headN; L.grav = gravSeen && grav ? [...grav] : null; save(); askPersist();
-    prepBg(L);   // 새 기준 사진의 배경선으로 교체
-    say('촬영 완료. 자연 자세를 저장했어요.', true);
+    L.natural = m; L.cam = sess.helper ? 'helper' : 'self'; L.headN = m.headN; L.grav = gravSeen && grav ? [...grav] : null; const ok = sess.target ? true : save(); askPersist();
+    say(ok ? '촬영 완료. 평소 자세를 찍었어요.' : '촬영은 했지만 저장 공간이 부족해서 저장하지 못했어요.', true);
     sess.mode = 'ideal'; sess.okSince = 0; sess.samples = []; setModeText();
     $('msg').textContent = '촬영 완료! 이제 바른 자세를 만들어 주세요';
     sess.done = true;
-    setTimeout(() => { if (!sess) return; sess.done = false; say(voiceOf('ideal', sess.helper), true); }, 2200);
+    const me = sess;   // 그 사이 취소하고 새로 시작한 촬영은 건드리지 않음
+    setTimeout(() => { if (sess !== me) return; sess.done = false; say(voiceOf('ideal', sess.helper), true); }, 2200);
     return;
   }
+  if (mode === 'ideal' && !usable(L.natural, m)) {   // 평소 자세와 거의 같으면 저장하지 않고 다시
+    sess.tries = (sess.tries || 0) + 1; sess.okSince = 0; sess.samples = []; sess.cap = []; sess.t0 = 0; sess.prep = 0; sess.thumb = null;
+    if (sess.tries >= 3) {
+      const kept = sess.target; stopCam(); say('두 자세의 차이가 작아요. 평소 자세부터 다시 찍어주세요.', true); renderHome(); show('home');
+      flash('평소 자세와 바른 자세의 차이가 너무 작아서 점수를 낼 수 없어요. 평소 자세를 찍을 때 자세를 고치지 말고 편하게 앉아 주세요. ' + (kept ? '이전 기준은 그대로예요.' : '‘처음부터 다시’를 눌러주세요.')); return;
+    }
+    const t = reversed(L.natural, m) ? '평소보다 고개가 더 앞으로 나왔어요. 턱을 당기고 어깨를 펴 주세요.' : '평소 자세와 거의 같아요. 턱을 더 당기고 어깨를 더 펴 주세요.';
+    $('msg').textContent = t; say(t, true); sess.done = true;
+    const me = sess; setTimeout(() => { if (sess === me) sess.done = false; }, 3500); return;
+  }
   if (mode === 'ideal') {
-    L.ideal = m; save(); say('촬영 완료. 바른 자세 기준을 저장했어요.', true);
-    stopCam(); showResult(L, null); return;
+    const T = sess.target;
+    if (T) Object.assign(T, { natural: L.natural, ideal: m, cam: L.cam, headN: L.headN, grav: L.grav }); else L.ideal = m;
+    const ok = save(); stopCam();   // 카메라를 끄면 음성도 멈추므로 끈 다음에 말함
+    say(ok ? '촬영 완료. 바른 자세 기준을 저장했어요.' : '촬영은 했지만 저장하지 못했어요.', true);
+    showResult(T || L, null, null, ok); return;
   }
   const sc = scoreOf(L, m);
+  if (isNaN(sc.score)) { stopCam(); say('점수를 낼 수 없어요. 다시 찍어주세요.', true); renderHome(); show('home'); flash('점수를 낼 수 없었어요. 바른 자세를 다시 찍은 뒤 측정해주세요.'); return; }
   L.history = L.history || [];
-  L.history.push({ t: m.t, score: sc.score, neck: m.neck, trunk: m.trunk, headFwd: m.headFwd, pts: m.pts, headLen: m.headLen, bg: m.bg });
+  L.history.push({ t: m.t, score: sc.score, neck: m.neck, trunk: m.trunk, headFwd: m.headFwd, pts: m.pts, headLen: m.headLen });
   if (L.history.length > 300) L.history = L.history.slice(-300);
-  save();
-  say(`촬영 완료. ${Math.round(sc.score)}점입니다. ${sc.score >= 80 ? '바른 자세를 잘 유지하고 있어요.' : sc.score >= 50 ? '조금만 더 신경 써 볼까요.' : '자연 자세 쪽에 가까워요. 턱을 당기고 어깨를 펴 보세요.'}`, true);
-  stopCam(); showResult(L, m, sc);
+  const ok = save(); stopCam();
+  say(`촬영 완료. ${Math.round(sc.score)}점입니다.${ok ? '' : ' 기록은 저장하지 못했어요.'} ${sc.score >= 80 ? '바른 자세를 잘 유지하고 있어요.' : sc.score >= 50 ? '조금만 더 신경 써 볼까요.' : '자연 자세 쪽에 가까워요. 턱을 당기고 어깨를 펴 보세요.'}`, true);
+  showResult(L, m, sc, ok);
 }
 
 // ---------- 점수: 처음 자연 자세 = 0, 바른 자세 = 100 ----------
 const METRICS = [
-  { k: 'neck', name: '목 각도', unit: '°', minDiff: 3, desc: '어깨→귀 선이 수평과 이루는 각. 클수록 머리가 어깨 위에 있어요', ref: 90, refText: '귀가 어깨 바로 위' },
-  { k: 'trunk', name: '어깨 말림 각', unit: '°', minDiff: 3, desc: '골반→어깨 선이 앞으로 기운 각. 작을수록 어깨가 펴져 있어요', ref: 0, refText: '어깨가 골반 바로 위' },
-  { k: 'headFwd', name: '머리 전방 거리', unit: '', minDiff: 0.15, desc: '귀가 어깨보다 앞선 정도 (머리 크기 단위)', ref: 0, refText: '귀와 어깨가 수직선 위' },
+  { k: 'neck', name: '목 각도', unit: '°', minDiff: MIN_DIFF.neck, desc: '어깨와 귀를 이은 선이 수평선과 이루는 각도입니다. 값이 클수록 머리가 어깨 바로 위에 위치합니다.', ref: 90, refText: '귀가 어깨 바로 위에 있는 상태' },
+  { k: 'trunk', name: '상체 기울기', unit: '°', minDiff: MIN_DIFF.trunk, desc: '골반과 어깨를 이은 선이 수직선에서 앞으로 기운 각도입니다. 0°에 가까울수록 상체가 곧게 선 상태입니다.', ref: 0, refText: '어깨가 골반 바로 위에 있는 상태' },
+  { k: 'headFwd', name: '머리 전방 거리', unit: '', minDiff: MIN_DIFF.headFwd, desc: '귀가 어깨보다 앞으로 나온 정도를 머리 크기에 대한 비율로 나타낸 값입니다. 0에 가까울수록 귀와 어깨가 수직으로 정렬된 상태입니다.', ref: 0, refText: '귀와 어깨가 한 수직선 위에 있는 상태' },
 ];
+const c01 = x => Math.max(0, Math.min(1, x));
 function scoreOf(L, m) {
   const parts = [];
   for (const M of METRICS) {
     const n = L.natural?.[M.k], i = L.ideal?.[M.k], c = m[M.k];
     if (n == null || i == null || c == null) continue;
-    if (Math.abs(i - n) < M.minDiff) continue;
+    if (!counts(M.k, L.natural, L.ideal)) continue;   // 차이가 작거나 거꾸로 찍힌 지표는 점수에서 뺌
     parts.push({ ...M, p: (c - n) / (i - n) });
   }
   // 목 각도와 머리 전방 거리는 같은 현상이라 하나로 묶어 평균
   const head = parts.filter(p => p.k !== 'trunk'), sh = parts.find(p => p.k === 'trunk');
   const groups = [];
-  if (head.length) groups.push(head.reduce((x, p) => x + p.p, 0) / head.length);
-  if (sh) groups.push(sh.p);
-  const score = groups.length ? Math.max(-50, Math.min(150, groups.reduce((x, y) => x + y, 0) / groups.length * 100)) : NaN;
-  return { score, parts };
+  if (head.length) groups.push(head.reduce((x, p) => x + c01(p.p), 0) / head.length);   // 한 지표가 지나친 것으로 다른 지표의 부족을 메우지 않게 각각 0~100%로 자름
+  if (sh) groups.push(c01(sh.p));
+  const score = groups.length ? groups.reduce((x, y) => x + y, 0) / groups.length * 100 : NaN;
+  return { score, parts, over: parts.filter(p => p.p > 1 && Math.abs(m[p.k] - L.ideal[p.k]) >= p.minDiff) };   // over: 바른 자세 기준을 지나친 지표
 }
 
 // ---------- 그리기 ----------
 function drawStick(ctx, pts, color, W, H, dash, lw) {
   ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw; ctx.setLineDash(dash || []); ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(pts.ear.x, pts.ear.y); ctx.lineTo(pts.sh.x, pts.sh.y); if (pts.hip) ctx.lineTo(pts.hip.x, pts.hip.y); ctx.stroke();
-  for (const p of [pts.ear, pts.sh, pts.hip]) if (p) { ctx.beginPath(); ctx.arc(p.x, p.y, lw * 1.6, 0, 7); ctx.fill(); }
+  for (const p of [pts.noEar ? null : pts.ear, pts.sh, pts.hip]) if (p) { ctx.beginPath(); ctx.arc(p.x, p.y, lw * 1.6, 0, 7); ctx.fill(); }
   ctx.restore();
 }
-// ---------- 배경선 고스트 (짐소리 L1) ----------
-// 기준(자연 자세) 사진에서 사람 부분을 뺀 배경 윤곽선(문틀·벽 모서리·책상 선)만 뽑아 화면에 겹쳐 보여주고,
-// 지금 카메라 화면의 배경이 기준과 얼마나 어긋났는지 계산해요. 몸이 아니라 배경을 맞추게 해서 구도를 재현해요.
-const BG_H = 120;          // 어긋남 계산용 작은 해상도(세로 픽셀)
-const BG_OK_SHIFT = 0.03;  // 허용 어긋남: 화면 높이의 3% (잠정값, 실측 후 조정)
-const BG_OK_MATCH = 0.3;   // 배경선 일치율 최소값 (잠정값)
-let bgRef = null;          // { L, ghost: 캔버스, e: 작은 배경선 맵, w, h, n }
-// 사람 영역(정규화 좌표): 머리~어깨 주변 상자 + 골반 아래 전체(앉은 다리·의자)
-function personMask(w, h, pts, headN) {
-  const m = new Uint8Array(w * h); if (!pts) return m;
-  const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
-  const padY = headN * 2.6, padX = headN * 2.6 * h / w;
-  const x0 = Math.max(0, Math.floor((Math.min(...xs) - padX) * w)), x1 = Math.min(w, Math.ceil((Math.max(...xs) + padX) * w));
-  const y0 = Math.max(0, Math.floor((Math.min(...ys) - padY) * h));
-  const yLeg = Math.min(h, Math.floor((Math.max(...ys) + headN) * h));
-  for (let y = y0; y < h; y++) for (let x = (y >= yLeg ? 0 : x0); x < (y >= yLeg ? w : x1); x++) m[y * w + x] = 1;
-  return m;
-}
-// 소벨 윤곽선 → 상위 9% 강한 선만 남김
-function edges(src, w, h) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(src, 0, 0, w, h);
-  const px = g.getImageData(0, 0, w, h).data, gray = new Float32Array(w * h), mag = new Float32Array(w * h);
-  for (let i = 0; i < w * h; i++) gray[i] = px[i * 4] * 0.3 + px[i * 4 + 1] * 0.59 + px[i * 4 + 2] * 0.11;
-  const hist = new Uint32Array(256);
-  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
-    const i = y * w + x, a = gray[i - w - 1], b = gray[i - w], cc = gray[i - w + 1], d = gray[i - 1], f = gray[i + 1], gg = gray[i + w - 1], hh = gray[i + w], k = gray[i + w + 1];
-    const v = Math.min(255, Math.hypot(cc + 2 * f + k - a - 2 * d - gg, gg + 2 * hh + k - a - 2 * b - cc) / 4);
-    mag[i] = v; hist[v | 0]++;
-  }
-  let cut = 255, acc = 0; const want = w * h * 0.09;
-  while (cut > 0 && acc + hist[cut] < want) acc += hist[cut--];
-  cut = Math.max(cut, 12);  // 아주 밋밋한 장면에서 잡음이 선으로 잡히지 않게
-  const e = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) e[i] = mag[i] > cut ? 1 : 0;
-  return e;
-}
-const refPts = rec => rec?.raw ? ['ear', 'sh', 'hip'].filter(k => k !== 'hip' || rec.trunk != null).map(k => rec.raw[k]) : null;
-async function prepBg(L) {
-  const ref = L.natural;
-  if (!ref?.thumb) { bgRef = null; return; }
-  if (bgRef?.L === L && bgRef.src === ref.thumb) return;
-  const img = await loadImg(ref.thumb); if (!img) { bgRef = null; return; }
-  const H0 = img.naturalHeight, W0 = img.naturalWidth, pts = refPts(ref);
-  // 화면 표시용 고스트 (사진 해상도 그대로)
-  const ge = edges(img, W0, H0), gm = personMask(W0, H0, pts, ref.headN);
-  const ghost = document.createElement('canvas'); ghost.width = W0; ghost.height = H0;
-  const gc = ghost.getContext('2d'), id = gc.createImageData(W0, H0);
-  for (let i = 0; i < W0 * H0; i++) if (ge[i] && !gm[i]) { id.data[i * 4] = 120; id.data[i * 4 + 1] = 230; id.data[i * 4 + 2] = 255; id.data[i * 4 + 3] = 210; }
-  gc.putImageData(id, 0, 0);
-  // 어긋남 계산용 작은 맵
-  const h = BG_H, w = Math.round(W0 / H0 * h);
-  const e = edges(img, w, h), m = personMask(w, h, pts, ref.headN);
-  let n = 0; for (let i = 0; i < w * h; i++) { if (m[i]) e[i] = 0; n += e[i]; }
-  bgRef = { L, src: ref.thumb, ghost, e, w, h, n };
-}
-// 지금 화면과 기준 배경선을 상하좌우로 밀어보며 가장 잘 겹치는 위치를 찾음
-function bgCompare(a) {
-  if (!bgRef || bgRef.L !== sess.L || video.readyState < 2) return null;
-  const { w, h } = bgRef;
-  if (Math.abs(video.videoWidth / video.videoHeight - w / h) > 0.08) return { aspect: true };   // 폰 방향·카메라 비율이 기준과 다름
-  if (bgRef.n < 150) return { flat: true };    // 배경에 선이 거의 없으면 판정 생략
-  const ce = edges(video, w, h);
-  const cm = a ? personMask(w, h, [a.ear, a.sh].concat(a.hipOk ? [a.hip] : []).map(p => ({ x: p.nx, y: p.ny })), a.headN) : new Uint8Array(w * h);
-  const d = new Uint8Array(w * h);   // 1px 넓혀서 작은 흔들림 허용
-  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (ce[i]) { d[i] = d[i - 1] = d[i + 1] = d[i - w] = d[i + w] = 1; } }
-  const R = Math.round(h * 0.12); let best = { s: -1, dx: 0, dy: 0 };
-  for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
-    let n = 0, hit = 0;
-    for (let y = Math.max(0, -dy); y < Math.min(h, h - dy); y += 2) for (let x = Math.max(0, -dx); x < Math.min(w, w - dx); x += 2) {
-      if (!bgRef.e[y * w + x]) continue; const j = (y + dy) * w + x + dx; if (cm[j]) continue; n++; hit += d[j];
-    }
-    const s = n > 40 ? hit / n : 0;
-    if (s > best.s + 1e-6 || (Math.abs(s - best.s) < 1e-6 && Math.hypot(dx, dy) < Math.hypot(best.dx, best.dy))) best = { s, dx, dy };
-  }
-  const shift = Math.hypot(best.dx, best.dy) / h;
-  return { shift, match: best.s, ok: shift <= BG_OK_SHIFT && best.s >= BG_OK_MATCH };
-}
-function bgChip(b) {
-  return '';   // 배경선(주변 스케치)은 쓰지 않아요 (사용자 요청)
-  if (!b) return '';
-  if (b.flat) return `<span class="soft">배경선 부족 · 배경 맞춤 생략</span>`;
-  if (b.aspect) return `<span class="soft">화면 방향이 기준 사진과 달라요 · 폰을 기준 때처럼 세워주세요</span>`;
-  return b.ok ? `<span class="ok">✓ 배경 위치 일치</span>` : `<span class="soft">배경 어긋남 ${Math.round(b.shift * 100)}% · 흰 선을 문틀·벽 모서리에 맞춰보세요</span>`;
-}
-function updateBg(a, now) {
-  if (!bgRef || now - sess.bgAt < 500) return;
-  sess.bgAt = now;
-  try { sess.bg = bgCompare(a); } catch (e) { sess.bg = null; }
-}
-
-// 귀 위치 + 표시: 어두운 테두리를 둘러 밝은 배경에서도 보이게
-function drawPlus(ctx, x, y, r, color, lw) {
-  ctx.save(); ctx.lineCap = 'round'; ctx.setLineDash([]);
-  for (const [c, w] of [['rgba(0,0,0,.55)', lw + 3], [color, lw]]) {
-    ctx.strokeStyle = c; ctx.lineWidth = w;
-    ctx.beginPath(); ctx.moveTo(x - r, y); ctx.lineTo(x + r, y); ctx.moveTo(x, y - r); ctx.lineTo(x, y + r); ctx.stroke();
-  }
+// 귀 모양 선 (ear-guide.svg). 그림은 얼굴이 왼쪽을 볼 때의 귀라서 오른쪽을 보면(f=+1) 뒤집어요.
+const EAR_PATH = new Path2D('M66 128 C52 70 78 20 122 20 C168 20 190 62 182 112 C175 152 150 176 140 210 C131 242 118 278 90 278 C66 278 60 252 66 218 C68 200 84 184 84 166 C84 150 70 144 66 128 Z');
+function drawEar(ctx, x, y, h, f, color) {
+  const k = h / 258, lw = Math.max(3, h / 28);
+  ctx.save(); ctx.setLineDash([]); ctx.lineCap = ctx.lineJoin = 'round';
+  ctx.translate(x, y); ctx.scale(f > 0 ? -k : k, k); ctx.translate(-124, -149);
+  for (const [c, w] of [['rgba(0,0,0,.55)', lw + 4], [color, lw]]) { ctx.strokeStyle = c; ctx.lineWidth = w / k; ctx.stroke(EAR_PATH); }
   ctx.restore();
 }
 function drawGhost(W, H) {
+  if (sess.mode === 'check') return;   // 평소 자세를 잴 때 바른 자세 선을 보여주면 거기에 맞추게 되므로 그리지 않음
   const L = sess.L, ref = L.ideal || L.natural; if (!ref?.raw) return;
   const P = k => ({ x: ref.raw[k].x * W, y: ref.raw[k].y * H });
   drawStick(octx, { ear: P('ear'), sh: P('sh'), hip: ref.trunk != null ? P('hip') : null }, 'rgba(255,255,255,.45)', W, H, [10, 10], Math.max(3, W / 300));
-  // 기준 때 귀가 있던 자리: 흰 + (여기에 귀를 맞춰요)
-  const e = P('ear'); drawPlus(octx, e.x, e.y, Math.max(18, W / 22), '#fff', Math.max(4, W / 200));
 }
 function drawLive(a) {
   const W = ov.width, lw = Math.max(3, W / 250);
   octx.save(); octx.strokeStyle = 'rgba(31,157,107,.8)'; octx.setLineDash([6, 8]); octx.lineWidth = 2;
   octx.beginPath(); octx.moveTo(a.sh.x, 0); octx.lineTo(a.sh.x, ov.height); octx.stroke(); octx.restore();
-  drawStick(octx, { ear: a.ear, sh: a.sh, hip: a.hipOk ? a.hip : null }, a.visOk ? '#2fd08f' : '#e0782f', W, ov.height, null, lw);
-  // 지금 찾은 귀 위치: 색 + (흰 + 와 겹치면 기준과 같은 자리)
-  drawPlus(octx, a.ear.x, a.ear.y, Math.max(12, W / 32), a.visOk ? '#2fd08f' : '#e0782f', Math.max(3, W / 260));
+  drawStick(octx, { ear: a.ear, sh: a.sh, hip: a.hipOk ? a.hip : null, noEar: 1 }, a.visOk ? '#2fd08f' : '#e0782f', W, ov.height, null, lw);
+  // 앱이 지금 찾은 귀: 귀 모양이 따라다님. 크기도 잰 머리 크기에 맞춤 (귀에 잘 겹치면 제대로 찾은 것)
+  drawEar(octx, a.ear.x, a.ear.y, Math.max(40, 0.6 * a.headLen), a.f, a.visOk ? '#2fd08f' : '#e0782f');
 }
-// 지금 귀가 흰 +보다 얼굴 쪽(앞)에 있으면 뒤로, 뒤에 있으면 앞으로 가라고 안내해요.
-// 측정(check) 때만 써요. 10초 안에 못 맞추면 그대로 찍어요(폰 위치가 바뀐 날을 위해).
-function earGuide(a, now) {
-  const ref = sess.mode === 'check' && sess.L.ideal?.raw?.ear;
-  if (!ref) return null;
-  const W = ov.width, dx = (a.ear.x - ref.x * W) * a.f;
-  const tol = Math.max(0.03 * W, 0.6 * a.headLen);
-  if (Math.abs(dx) <= tol) { sess.earSince = 0; return null; }
-  if (!sess.earSince) sess.earSince = now;
-  if (now - sess.earSince > 10000) return null;
-  if (sess.helper) return '찍는 분이 흰 십자에 귀가 오도록 폰을 옆으로 옮겨 주세요.';
-  return dx > 0 ? '머리를 조금 뒤로 옮겨 주세요. 귀를 흰 십자에 맞춰요.' : '머리를 조금 앞으로 옮겨 주세요. 귀를 흰 십자에 맞춰요.';
+// 앉은 자리가 평소 기준 때와 많이 다르면 의자를 옮기라고 안내해요. 측정(check) 때만 써요.
+function seatGuide(a, now) {   // 앉은 자리 확인: 귀는 자세에 따라 움직이니 어깨로 봄
+  const ref = sess.mode === 'check' && sess.L.natural?.raw?.sh;
+  if (!ref || sess.helper) return null;
+  const W = ov.width, dx = (a.sh.x - ref.x * W) * a.f;
+  if (Math.abs(dx) <= Math.max(0.06 * W, a.headLen)) { sess.seatSince = 0; return null; }
+  if (!sess.seatSince) sess.seatSince = now;
+  if (now - sess.seatSince > 10000) return null;   // 10초 안에 못 맞추면 그대로 찍음
+  return dx > 0 ? '의자를 조금 뒤로 옮겨 주세요. 자세는 그대로 계세요.' : '의자를 조금 앞으로 옮겨 주세요. 자세는 그대로 계세요.';
 }
 function renderChecks(cs) {
-  // 배경 맞춤은 참고용 표시: 각도 점수는 거리·위치에 강해서 촬영을 막지는 않음
-  $('checks').innerHTML = cs.map(c => `<span class="${c.ok ? 'ok' : 'no'}">${c.ok ? '✓' : '✕'} ${esc(c.label)}</span>`).join('') + bgChip(sess?.bg);
+  $('checks').innerHTML = cs.map(c => `<span class="${c.ok ? 'ok' : 'no'}">${c.ok ? '✓' : '✕'} ${esc(c.label)}</span>`).join('');
 }
-const imgCache = new Map();
+const imgCache = new Map();   // 최근에 쓴 8장만 기억
 function loadImg(src) {
-  if (!imgCache.has(src)) imgCache.set(src, new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }));
-  return imgCache.get(src);
+  const p = imgCache.get(src) || new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+  imgCache.delete(src); imgCache.set(src, p);
+  if (imgCache.size > 8) imgCache.delete(imgCache.keys().next().value);
+  return p;
 }
 let showPhotos = true, lastCmp = null;
 // 기록의 어깨점을 캔버스 기준점에 맞추고, 머리 크기로 배율을 맞춰 사진을 그림 (막대 그림과 같은 기준)
@@ -1171,15 +1239,28 @@ async function drawCompare(L, m) {
 $('btnPhoto').addEventListener('click', () => { showPhotos = !showPhotos; $('btnPhoto').textContent = showPhotos ? '사진 끄기' : '사진 켜기'; if (lastCmp) drawCompare(...lastCmp); });
 
 function fmtV(M, v) { return v == null ? '측정 안 됨' : M.unit === '°' ? v.toFixed(1) + '°' : v.toFixed(2); }
-function showResult(L, m, sc) {
+// 촬영은 됐는데 저장이 안 된 경우: 결과는 보여주되 '저장 안 됨'과 다시 저장 버튼을 남김
+function saveWarn(ok) {
+  const b = $('saveWarn'); b.classList.toggle('hidden', ok);
+  if (!ok) $('btnResave').onclick = () => { if (save()) { b.classList.add('hidden'); flash(''); } };
+}
+// 0점 근처: 왜 0점인지 알려 줌 (0점 = 처음 찍은 평소 자세)
+function zeroText(L, m) {
+  const g = gain('neck', L.natural, m);
+  return g != null && g <= -MIN_DIFF.neck
+    ? `처음 찍은 평소 자세보다 고개가 ${fmtV(METRICS[0], -g)} 더 나왔어요. 턱을 당기고 어깨를 펴 보세요.`
+    : '처음 찍은 평소 자세와 비슷해요. 그 자세가 0점이에요. 턱을 당기고 어깨를 펴면 올라가요.';
+}
+function showResult(L, m, sc, ok = true) {
+  saveWarn(ok);
   show('result'); $('resTitle').textContent = pname(L); requestAnimationFrame(() => goSlide(0));
   $('lgCur').classList.toggle('hidden', !m);
   if (!m) {
-    const warn = METRICS.filter(M => L.natural[M.k] != null && L.ideal[M.k] != null && Math.abs(L.ideal[M.k] - L.natural[M.k]) < M.minDiff);
+    const warn = METRICS.filter(M => L.natural[M.k] != null && L.ideal[M.k] != null && !counts(M.k, L.natural, L.ideal));
     const noHip = L.ideal.trunk == null || L.natural.trunk == null;
-    $('resTop').innerHTML = `<h2>기준 촬영 완료</h2><p>${esc(pname(L))}의 자연 자세와 바른 자세를 저장했어요. 이제 알림이 올 때마다 <b>지금 자세 확인</b>을 눌러 측정하세요. 자연 자세가 0점, 바른 자세가 100점이에요.</p>
-      ${warn.length ? `<p style="color:var(--warn)">${warn.map(w => w.name).join(', ')}은(는) 두 자세의 차이가 너무 작아서 점수 계산에서 빠져요. 바른 자세를 조금 더 확실하게 만들어 다시 찍으면 좋아요.</p>` : ''}
-      ${noHip ? `<p class="sub">골반이 화면에 잘 안 보여서 어깨 말림 각은 측정하지 않아요. 폰을 조금 더 멀리 두면 함께 측정할 수 있어요.</p>` : ''}
+    $('resTop').innerHTML = `<h2>기준 촬영 완료</h2><p>${esc(pname(L))}의 평소 자세와 바른 자세를 ${ok ? '저장했어요' : '찍었지만 아직 저장하지 못했어요'}. 이제 하루 한 번, 편한 시간에 <b>지금 자세 확인</b>을 눌러 측정하세요. 자연 자세가 0점, 바른 자세가 100점이에요.</p>
+      ${warn.length ? `<p style="color:var(--warn)">${warn.map(w => w.name).join(', ')}은(는) 두 자세의 차이가 작거나 좋아지지 않아서 점수 계산에서 빠져요. 바른 자세를 조금 더 확실하게 만들어 다시 찍으면 좋아요.</p>` : ''}
+      ${noHip ? `<p class="sub">골반이 화면에 잘 안 보여서 상체 기울기는 측정하지 않아요. 폰을 조금 더 멀리 두면 함께 측정할 수 있어요.</p>` : ''}
       <div style="margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--acc-soft)"><p style="margin:0 0 10px;color:var(--acc-ink)">기준 사진은 이 폰 브라우저에만 있어요. 지금 백업 파일로 저장해두면 브라우저 데이터가 지워져도 다시 불러올 수 있어요.</p><button id="btnResBackup" style="width:100%">지금 백업하기</button></div>`;
     $('btnResBackup').onclick = exportBackup;
   } else {
@@ -1187,7 +1268,7 @@ function showResult(L, m, sc) {
     const prev = (L.history || []).slice(-2, -1)[0];
     // 설명은 점수 오른쪽 빈 곳에 둬요 (거북이 장면 아래에 두면 잘려서 옮김)
     const desc = isNaN(s) ? '비교할 수 있는 지표가 없어요. 기준을 다시 찍어주세요.'
-      : TURTLE_TEXT[turtleOf(s)] + (s >= 100 ? ' 바른 자세 기준도 넘었어요! 기준을 한 단계 올려 다시 찍어보세요.' : '');
+      : (s < 10 ? zeroText(L, m) : TURTLE_TEXT[turtleOf(s)]) + (sc.over.length ? ` ${sc.over[0].name}${hasBatchim(sc.over[0].name) ? '이' : '가'} 바른 자세 기준보다 ${fmtV(sc.over[0], Math.abs(m[sc.over[0].k] - L.ideal[sc.over[0].k]))} 지나쳤어요. 기준만큼이면 충분해요.` : '');
     $('resTop').innerHTML = `<div class="sub">${esc(pname(L))} · ${fmtDate(m.t)}</div>
       <div class="scorerow"><div class="scorebox"><div class="score" style="color:${col}">${isNaN(s) ? '–' : Math.round(s)}</div><div>/ 100점</div><span class="sub">${prev ? `지난번 ${Math.round(prev.score)}점` : '첫 측정'}</span></div>
       <p class="scoretext">${desc}</p></div>`;
@@ -1195,17 +1276,20 @@ function showResult(L, m, sc) {
   const rows = METRICS.map(M => {
     const p = sc?.parts.find(x => x.k === M.k);
     return `<div class="m"><div class="mh"><span>${M.name}</span><b>${m ? fmtV(M, m[M.k]) : fmtV(M, L.ideal[M.k])}</b></div>
-      <span class="sub">자연 ${fmtV(M, L.natural[M.k])} → 바른 ${fmtV(M, L.ideal[M.k])}${p ? ` · 도달 ${Math.round(p.p * 100)}%` : ''}</span><div class="ref">건강 기준 <b>${fmtV(M, M.ref)}</b>${(m || L.ideal)[M.k] != null ? ` · 지금 ${fmtV(M, Math.abs((m || L.ideal)[M.k] - M.ref))} 차이` : ''}</div></div>`;
+      <span class="sub">자연 ${fmtV(M, L.natural[M.k])} → 바른 ${fmtV(M, L.ideal[M.k])}${p ? ` · 도달 ${Math.round(c01(p.p) * 100)}%${sc.over.some(o => o.k === M.k) ? ` · ${fmtV(M, Math.abs(m[M.k] - L.ideal[M.k]))} 지나침` : ''}` : ''}</span><div class="ref">수직 정렬 참고값 <b>${fmtV(M, M.ref)}</b>${(m || L.ideal)[M.k] != null ? ` · 지금 ${fmtV(M, Math.abs((m || L.ideal)[M.k] - M.ref))} 차이` : ''}</div></div>`;
   }).join('');
   showTurtle(m && !isNaN(sc.score) ? sc.score : null);
   const rec = m || L.ideal, tilted = rec.roll != null && rec.roll > 3;
   $('resMetrics').innerHTML = `<div class="mgrid">${rows}</div>
-    ${tilted ? `<p style="color:var(--warn)">폰이 옆으로 ${rec.roll.toFixed(1)}° 기울어진 채 찍혀서 건강 기준과의 비교는 그만큼 부정확해요. 내 기준 대비 점수는 영향이 없어요.</p>` : ''}
-    <details><summary>지표 설명 · 건강 기준 출처</summary>
-    ${m ? `<p class="sub" style="margin-bottom:8px">측정 흔들림: 목 각도 ±${m.neckSpread.toFixed(1)}° (연속 촬영 프레임 간 편차)</p>` : ''}
-    ${METRICS.map(M => `<p class="sub" style="margin-bottom:8px"><b>${M.name}</b>: ${M.desc}. 건강 기준 ${fmtV(M, M.ref)}는 ${M.refText}.</p>`).join('')}
-    <p class="sub">기준값은 옆에서 본 이상적인 정렬, 즉 귓불·어깨(견봉)·골반(대전자)이 한 수직선 위에 오는 자세에서 나왔어요. 이 수직선 정렬은 임상 자세 평가에서 쓰는 표준이지만, 실제로 이 자세를 그대로 유지하는 사람은 거의 없어서 도달 목표라기보다 방향을 알려주는 기준으로 보세요.</p>
-    <p class="sub">병원에서 거북목을 판정할 때는 귀와 목 뒤 뼈(제7경추)를 잇는 두개척추각(CVA)을 써요. 흔히 50° 이상을 정상으로, 그보다 작으면 거북목으로 봐요. 이 앱은 카메라로 목뼈를 찾을 수 없어서 어깨점을 대신 쓰기 때문에, 목 각도가 CVA보다 크게 나와요. 그래서 이 앱의 목 각도를 50°와 직접 비교하면 안 돼요.</p></details>`;
+    ${tilted ? `<p style="color:var(--warn)">폰이 옆으로 ${rec.roll.toFixed(1)}° 기울어진 상태로 촬영되었습니다. 기울기는 센서 값으로 보정하지만, 수직 정렬 참고값과의 비교 및 점수에 오차가 있을 수 있습니다.</p>` : ''}
+    <details><summary>지표 설명 · 출처</summary>
+    ${m ? `<p class="sub" style="margin-bottom:8px">측정 흔들림: 목 각도 ±${m.neckSpread.toFixed(1)}° (연속 촬영한 화면 간의 편차입니다.)</p>` : ''}
+    ${METRICS.map(M => `<p class="sub" style="margin-bottom:8px"><b>${M.name}</b>: ${M.desc} 수직 정렬 참고값 ${fmtV(M, M.ref)}${M.unit === '°' ? '는' : '은'} ${M.refText}를 뜻합니다.</p>`).join('')}
+    <p class="sub" style="margin-bottom:8px"><b>수직 정렬 참고값</b>: 옆에서 보았을 때 귀·어깨·골반이 한 수직선 위에 놓이는 자세를 기준으로 합니다. 자세 평가에 널리 쓰이는 방법이지만, 이 정렬을 ‘표준 자세’로 볼 근거가 부족하다는 비판도 있습니다<sup>1</sup>. 따라서 도달해야 할 목표가 아니라 방향을 확인하는 참고값으로 제공합니다.</p>
+    <p class="sub" style="margin-bottom:8px"><b>두개척추각(CVA)</b>: 거북목 평가에는 귀와 제7경추(목 뒤에 튀어나온 뼈)를 이은 선의 각도인 두개척추각이 널리 사용됩니다. 각도가 작을수록 머리가 앞으로 나온 상태이며, 거북목을 구분하는 기준 각도는 연구마다 다릅니다<sup>2</sup>.</p>
+    <p class="sub" style="margin-bottom:8px">이 앱은 카메라로 제7경추를 찾을 수 없어 어깨를 대신 사용합니다. 따라서 이 앱의 목 각도는 두개척추각과 다른 값이며, 서로 직접 비교할 수 없습니다.</p>
+    <p class="sub" style="margin-bottom:8px">이 앱의 점수는 본인의 평소 자세와 바른 자세를 비교한 값이며, 의학적 진단이 아닙니다. 통증이나 저림이 있으면 의료기관의 진료를 받으시기 바랍니다.</p>
+    <p class="sub" style="margin-bottom:8px"><b>출처</b><br>1. Barra-López ME. The standard posture is a myth: a scoping review. <i>J Rehabil Med</i>. 2024;56:41899. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11492508/" target="_blank" rel="noopener">원문 보기</a><br>2. Titcomb DA, et al. Evaluation of the craniovertebral angle in standing versus sitting positions in young adults with and without severe forward head posture. <i>Int J Exerc Sci</i>. 2024;17(1):73–85. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11042887/" target="_blank" rel="noopener">원문 보기</a></p></details>`;
   drawCompare(L, m);
   $('btnRetry').onclick = () => startSession(L, m ? 'check' : 'ideal');
   $('btnRetry').textContent = m ? '다시 측정' : '바른 자세 다시';
@@ -1237,6 +1321,7 @@ function playTurtle() {
 $('turtleCard').addEventListener('click', playTurtle);
 
 renderAll();
+initCompany();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW 등록 실패', e));
 }
 </script>
